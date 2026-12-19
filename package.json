@@ -1,0 +1,11 @@
+{
+  "name": "cogent-new",
+  "version": "1.0.0",
+  "description": "A minimal coding agent CLI — Anthropic, Gemini, Groq and OpenAI, all tools, session management",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "type": "commonjs"
+}
