@@ -1,10 +1,14 @@
-import type { Tool } from "../tools/types.js";
+export type PermissionResult =
+	{ behavior: "allow" } | { behavior: "deny"; message: string };
 
-// Asked before any tool that is not readOnly. false = don't run it.
+// Asked before any tool that is not readOnly.
 export type CanUseTool = (
-	tool: Tool,
+	name: string,
 	input: Record<string, unknown>,
-) => Promise<boolean>;
+) => Promise<PermissionResult>;
 
-export const allowAll: CanUseTool = async () => true;
-export const denyAll: CanUseTool = async () => false;
+export const allowAll: CanUseTool = async () => ({ behavior: "allow" });
+export const denyAll: CanUseTool = async (name) => ({
+	behavior: "deny",
+	message: `Permission denied: ${name} needs the --yolo flag`,
+});

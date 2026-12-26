@@ -10,7 +10,7 @@ import { writeTool } from "./write.js";
 
 export type { Tool, ToolResult } from "./types.js";
 
-export const tools: Tool[] = [
+export const ALL_TOOLS: Tool[] = [
 	readTool,
 	writeTool,
 	editTool,
@@ -21,11 +21,11 @@ export const tools: Tool[] = [
 ];
 
 export function getTool(name: string): Tool | undefined {
-	return tools.find((t) => t.name === name);
+	return ALL_TOOLS.find((t) => t.name === name);
 }
 
 // The shape provider.complete() expects
-export function toToolDefinitions(list: Tool[] = tools): ToolDefinition[] {
+export function toToolDefinitions(list: Tool[] = ALL_TOOLS): ToolDefinition[] {
 	return list.map((t) => ({
 		name: t.name,
 		description: t.description,

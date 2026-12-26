@@ -22,7 +22,7 @@ export interface CompletionOptions {
 	messages: Message[];
 	tools: ToolDefinition[];
 	max_tokens: number;
-	temperature?: number;
+	temperature?: number | undefined;
 }
 
 // Every provider implements this interface

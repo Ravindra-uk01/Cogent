@@ -7,7 +7,9 @@ function describe(name: string, input: Record<string, unknown>): string {
 	return JSON.stringify(input);
 }
 
-export function createPromptPermission(rl: Pick<Interface, "question">): CanUseTool {
+export function createPromptPermission(
+	rl: Pick<Interface, "question">,
+): CanUseTool {
 	const alwaysAllowed = new Set<string>();
 
 	return async (name, input) => {

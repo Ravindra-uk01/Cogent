@@ -30,6 +30,7 @@ export async function* runAgent(
 			messages,
 			tools: toToolDefinitions(),
 			max_tokens: options.maxTokens ?? DEFAULT_MAX_TOKENS,
+			temperature: options.temperature,
 		});
 
 		for await (const event of stream) {
@@ -82,11 +83,12 @@ export async function* runAgent(
 			});
 		}
 
+		// Keep the history complete, so a chat can continue from it.
+		if (reply.length) messages.push({ role: "assistant", content: reply });
+		if (results.length) messages.push({ role: "user", content: results });
+
 		yield { type: "turn_end", usage };
 		if (calls.length === 0) break;
-
-		messages.push({ role: "assistant", content: reply });
-		messages.push({ role: "user", content: results });
 
 		if (turn === maxTurns - 1) {
 			yield {
@@ -96,7 +98,7 @@ export async function* runAgent(
 		}
 	}
 
-	yield { type: "agent_end" };
+	yield { type: "agent_end", messages };
 }
 
 // undefined = the model sent something that isn't a JSON object
@@ -122,8 +124,9 @@ async function runTool(
 	const tool = getTool(name);
 	if (!tool) return fail(`Error: unknown tool ${name}`);
 	if (!input) return fail("Error: tool input was not a valid JSON object");
-	if (!tool.readOnly && !(await options.canUseTool(tool, input))) {
-		return fail(`Permission denied: ${name} needs the --yolo flag`);
+	if (!tool.readOnly) {
+		const permission = await options.canUseTool(name, input);
+		if (permission.behavior === "deny") return fail(permission.message);
 	}
 	return tool.execute(input);
 }

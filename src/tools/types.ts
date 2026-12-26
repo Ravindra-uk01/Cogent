@@ -23,13 +23,19 @@ export function defineTool({ run, ...meta }: ToolSpec): Tool {
 			try {
 				return { output: await run(input), isError: false };
 			} catch (err) {
-				return { output: `Error: ${err instanceof Error ? err.message : err}`, isError: true };
+				return {
+					output: `Error: ${err instanceof Error ? err.message : err}`,
+					isError: true,
+				};
 			}
 		},
 	};
 }
 
-export function schema(properties: Record<string, unknown>, required: string[] = []) {
+export function schema(
+	properties: Record<string, unknown>,
+	required: string[] = [],
+) {
 	return { type: "object", properties, required };
 }
 
