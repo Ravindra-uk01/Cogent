@@ -11,9 +11,18 @@ const fake: Provider = {
 };
 
 test("keeps a tool result with its call", async () => {
-	const messages: Message[] = Array.from({ length: 10 }, (_, i) => ({ role: "user", content: `m${i}` }));
-	messages[3] = { role: "assistant", content: [{ type: "tool_use", id: "1", name: "Ls", input: {} }] };
-	messages[4] = { role: "user", content: [{ type: "tool_result", tool_use_id: "1", content: "a.txt" }] };
+	const messages: Message[] = Array.from({ length: 10 }, (_, i) => ({
+		role: "user",
+		content: `m${i}`,
+	}));
+	messages[3] = {
+		role: "assistant",
+		content: [{ type: "tool_use", id: "1", name: "Ls", input: {} }],
+	};
+	messages[4] = {
+		role: "user",
+		content: [{ type: "tool_result", tool_use_id: "1", content: "a.txt" }],
+	};
 
 	const result = await compactMessages(messages, fake, "any");
 

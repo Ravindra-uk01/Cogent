@@ -6,15 +6,28 @@ import { runInteractiveMode } from "./modes/interactive.js";
 import { runPrintMode } from "./modes/print.js";
 import { createPromptPermission } from "./permissions/prompt.js";
 import { allowAll, denyAll } from "./permissions/types.js";
-import { createProvider, defaultModel, findModel, isKnownModel, MODELS } from "./providers/index.js";
-import { createSession, describeSessions, loadSession } from "./session/store.js";
+import {
+	createProvider,
+	defaultModel,
+	findModel,
+	isKnownModel,
+	MODELS,
+} from "./providers/index.js";
+import {
+	createSession,
+	describeSessions,
+	loadSession,
+} from "./session/store.js";
 
 export async function main(argv: string[]): Promise<void> {
 	const args = parseArgs(argv);
 	if (args.help) return console.log(HELP);
 	if (args.version) return console.log("cogent 0.1.0");
 	if (args.listSessions) return console.log(await describeSessions());
-	if (args.listModels) return console.log(MODELS.map((m) => `${m.provider.padEnd(10)} ${m.id}`).join("\n"));
+	if (args.listModels)
+		return console.log(
+			MODELS.map((m) => `${m.provider.padEnd(10)} ${m.id}`).join("\n"),
+		);
 
 	const message =
 		args.message ?? (process.stdin.isTTY ? undefined : await readStdin());
@@ -26,11 +39,18 @@ export async function main(argv: string[]): Promise<void> {
 	if (resumed === null) throw new Error(`No such session: ${args.session}`);
 
 	const providerName =
-		args.provider ?? findModel(args.model)?.provider ?? resumed?.provider ?? settings.provider ?? "openai";
+		args.provider ??
+		findModel(args.model)?.provider ??
+		resumed?.provider ??
+		settings.provider ??
+		"openai";
 	// Only reuse a saved model if it belongs to the chosen provider.
-	const saved = [resumed, settings].find((s) => s?.model && (s.provider ?? providerName) === providerName);
+	const saved = [resumed, settings].find(
+		(s) => s?.model && (s.provider ?? providerName) === providerName,
+	);
 	const model = args.model ?? saved?.model ?? defaultModel(providerName);
-	if (args.model && !isKnownModel(args.model, providerName)) throw new Error(`Unknown model: ${args.model}`);
+	if (args.model && !isKnownModel(args.model, providerName))
+		throw new Error(`Unknown model: ${args.model}`);
 
 	const provider = createProvider(providerName); // fails early if the key is missing
 	const session = resumed ?? (await createSession(model, providerName));
@@ -44,7 +64,8 @@ export async function main(argv: string[]): Promise<void> {
 
 	if (!message) {
 		const options = { ...base, providerName, yolo: args.yolo, session };
-		if (args.classic || !process.stdout.isTTY) return runInteractiveMode(options);
+		if (args.classic || !process.stdout.isTTY)
+			return runInteractiveMode(options);
 		const { runTui } = await import("./tui/run.js");
 		return runTui(options);
 	}

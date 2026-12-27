@@ -9,7 +9,10 @@ function toContents(messages: Message[]): Content[] {
 	return messages
 		.filter((m) => m.role !== "system")
 		.map((m) => {
-			const blocks = typeof m.content === "string" ? [{ type: "text" as const, text: m.content }] : m.content;
+			const blocks =
+				typeof m.content === "string"
+					? [{ type: "text" as const, text: m.content }]
+					: m.content;
 			const parts = blocks.map((b): Part => {
 				if (b.type === "text") return { text: b.text };
 				if (b.type === "tool_use") {
@@ -46,23 +49,39 @@ export function createGeminiProvider(apiKey: string): Provider {
 				contents: toContents(options.messages),
 				config: {
 					systemInstruction: options.system,
-					...(declarations.length ? { tools: [{ functionDeclarations: declarations }] } : {}),
+					...(declarations.length
+						? { tools: [{ functionDeclarations: declarations }] }
+						: {}),
 					maxOutputTokens: options.max_tokens,
-					...(options.temperature === undefined ? {} : { temperature: options.temperature }),
+					...(options.temperature === undefined
+						? {}
+						: { temperature: options.temperature }),
 				},
 			});
 
 			let usage = { input_tokens: 0, output_tokens: 0 };
 			for await (const chunk of stream) {
 				const u = chunk.usageMetadata;
-				if (u) usage = { input_tokens: u.promptTokenCount ?? 0, output_tokens: u.candidatesTokenCount ?? 0 };
+				if (u)
+					usage = {
+						input_tokens: u.promptTokenCount ?? 0,
+						output_tokens: u.candidatesTokenCount ?? 0,
+					};
 
 				for (const part of chunk.candidates?.[0]?.content?.parts ?? []) {
 					if (part.text) yield { type: "text_delta", delta: part.text };
 					if (part.functionCall) {
 						const id = randomUUID();
-						yield { type: "tool_use_start", id, name: part.functionCall.name ?? "" };
-						yield { type: "tool_use_input_delta", id, delta: JSON.stringify(part.functionCall.args ?? {}) };
+						yield {
+							type: "tool_use_start",
+							id,
+							name: part.functionCall.name ?? "",
+						};
+						yield {
+							type: "tool_use_input_delta",
+							id,
+							delta: JSON.stringify(part.functionCall.args ?? {}),
+						};
 						yield { type: "tool_use_end", id };
 					}
 				}

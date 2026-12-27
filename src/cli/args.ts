@@ -34,10 +34,22 @@ export function parseArgs(argv: string[]): CliArgs {
 		},
 	});
 
-	const { "list-sessions": listSessions, "list-models": listModels, "context-limit": limit, ...rest } = values;
+	const {
+		"list-sessions": listSessions,
+		"list-models": listModels,
+		"context-limit": limit,
+		...rest
+	} = values;
 	const contextLimit = limit === undefined ? undefined : Number(limit);
-	if (contextLimit !== undefined && !(contextLimit > 0)) throw new Error("--context-limit needs a positive number");
-	return { ...rest, listSessions, listModels, contextLimit, message: positionals.join(" ") || undefined };
+	if (contextLimit !== undefined && !(contextLimit > 0))
+		throw new Error("--context-limit needs a positive number");
+	return {
+		...rest,
+		listSessions,
+		listModels,
+		contextLimit,
+		message: positionals.join(" ") || undefined,
+	};
 }
 
 export const HELP = `cogent - minimal coding agent
@@ -59,4 +71,3 @@ OPTIONS
   --session <id>   Resume a session
   --list-sessions  List saved sessions 
   `;
-

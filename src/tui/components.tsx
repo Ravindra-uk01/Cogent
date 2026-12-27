@@ -6,22 +6,34 @@ export type DraftItem =
 	| { kind: "user"; text: string }
 	| { kind: "assistant"; text: string }
 	| { kind: "notice"; text: string; error?: boolean }
-	| { kind: "tool"; name: string; summary: string; result: string; isError: boolean };
+	| {
+			kind: "tool";
+			name: string;
+			summary: string;
+			result: string;
+			isError: boolean;
+	  };
 
 export type Item = DraftItem & { id: number };
 
 function preview(result: string): string {
 	const lines = result.split("\n");
-	const first = (lines.find((l) => l.trim()) ?? "").replace(/^\s*\d+\t/, "").slice(0, 90);
+	const first = (lines.find((l) => l.trim()) ?? "")
+		.replace(/^\s*\d+\t/, "")
+		.slice(0, 90);
 	return lines.length > 1 ? `${first}  +${lines.length - 1} lines` : first;
 }
 
 export function Row({ item }: { item: Item }) {
 	return (
 		<Box flexDirection="column" marginTop={1}>
-			{item.kind === "user" && <Text color={theme.user}>{`› ${item.text}`}</Text>}
+			{item.kind === "user" && (
+				<Text color={theme.user}>{`› ${item.text}`}</Text>
+			)}
 			{item.kind === "assistant" && <Markdown text={item.text} />}
-			{item.kind === "notice" && <Text color={item.error ? theme.error : theme.muted}>{item.text}</Text>}
+			{item.kind === "notice" && (
+				<Text color={item.error ? theme.error : theme.muted}>{item.text}</Text>
+			)}
 			{item.kind === "tool" && (
 				<>
 					<Text color={theme.tool}>{`⏺ ${item.name}  ${item.summary}`}</Text>
@@ -36,10 +48,24 @@ export function Row({ item }: { item: Item }) {
 
 export const CHOICES = ["Yes, once", "Yes, always for this tool", "No"];
 
-export function PermissionDialog({ text, selected }: { text: string; selected: number }) {
+export function PermissionDialog({
+	text,
+	selected,
+}: {
+	text: string;
+	selected: number;
+}) {
 	return (
-		<Box flexDirection="column" borderStyle="round" borderColor={theme.warn} paddingX={1} marginTop={1}>
-			<Text color={theme.warn} bold>{text}</Text>
+		<Box
+			flexDirection="column"
+			borderStyle="round"
+			borderColor={theme.warn}
+			paddingX={1}
+			marginTop={1}
+		>
+			<Text color={theme.warn} bold>
+				{text}
+			</Text>
 			{CHOICES.map((label, i) => (
 				<Text key={label} color={i === selected ? theme.accent : theme.muted}>
 					{`${i === selected ? "❯" : " "} ${label}`}
@@ -52,7 +78,12 @@ export function PermissionDialog({ text, selected }: { text: string; selected: n
 
 export function InputBox({ value, busy }: { value: string; busy: boolean }) {
 	return (
-		<Box borderStyle="round" borderColor={busy ? theme.muted : theme.accent} paddingX={1} marginTop={1}>
+		<Box
+			borderStyle="round"
+			borderColor={busy ? theme.muted : theme.accent}
+			paddingX={1}
+			marginTop={1}
+		>
 			<Text>{`› ${value}${busy ? "" : "▏"}`}</Text>
 		</Box>
 	);

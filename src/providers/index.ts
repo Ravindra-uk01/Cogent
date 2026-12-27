@@ -4,7 +4,11 @@ import { createGeminiProvider } from "./gemini.js";
 import { createOpenAIProvider } from "./openai.js";
 import type { ModelInfo, Provider } from "./types.js";
 
-const model = (provider: string, id: string, contextWindow: number): ModelInfo => ({
+const model = (
+	provider: string,
+	id: string,
+	contextWindow: number,
+): ModelInfo => ({
 	provider,
 	id,
 	name: id,
@@ -24,19 +28,28 @@ export const MODELS: ModelInfo[] = [
 	model("groq", "openai/gpt-oss-20b", 131_072),
 ];
 
-const PROVIDERS: Record<string, { env: string; create(key: string): Provider }> = {
+const PROVIDERS: Record<
+	string,
+	{ env: string; create(key: string): Provider }
+> = {
 	openai: { env: "OPENAI_API_KEY", create: (k) => createOpenAIProvider(k) },
 	anthropic: { env: "ANTHROPIC_API_KEY", create: createAnthropicProvider },
 	gemini: { env: "GEMINI_API_KEY", create: createGeminiProvider },
-	groq: { env: "GROQ_API_KEY", create: (k) => createOpenAIProvider(k, "groq", "https://api.groq.com/openai/v1") },
+	groq: {
+		env: "GROQ_API_KEY",
+		create: (k) =>
+			createOpenAIProvider(k, "groq", "https://api.groq.com/openai/v1"),
+	},
 };
 
 export const findModel = (id?: string) => MODELS.find((m) => m.id === id);
 
-export const isKnownModel = (id: string, provider: string) => provider === "openai" || findModel(id)?.provider === provider;
+export const isKnownModel = (id: string, provider: string) =>
+	provider === "openai" || findModel(id)?.provider === provider;
 
 export function defaultModel(provider: string): string {
-	if (provider === "openai" && process.env.OPENAI_CHAT_MODEL) return process.env.OPENAI_CHAT_MODEL;
+	if (provider === "openai" && process.env.OPENAI_CHAT_MODEL)
+		return process.env.OPENAI_CHAT_MODEL;
 	return MODELS.find((m) => m.provider === provider)?.id ?? "";
 }
 

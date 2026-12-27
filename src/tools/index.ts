@@ -19,7 +19,7 @@ export const ALL_TOOLS: Tool[] = [
 	lsTool,
 	findTool,
 	grepTool,
-	...GIT_TOOLS
+	...GIT_TOOLS,
 ];
 
 export function getTool(name: string): Tool | undefined {

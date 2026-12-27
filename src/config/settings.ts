@@ -22,6 +22,7 @@ export async function loadSettings(
 		...(await readSettingsFile(projectPath)),
 	};
 	if (process.env.COGENT_MODEL) settings.model = process.env.COGENT_MODEL;
-	if (process.env.COGENT_PROVIDER) settings.provider = process.env.COGENT_PROVIDER;
+	if (process.env.COGENT_PROVIDER)
+		settings.provider = process.env.COGENT_PROVIDER;
 	return settings;
 }

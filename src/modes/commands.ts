@@ -1,8 +1,22 @@
-import { compactMessages, estimateTokens, getContextLimit } from "../agent/compaction.js";
-import { createProvider, findModel, isKnownModel, MODELS } from "../providers/index.js";
+import {
+	compactMessages,
+	estimateTokens,
+	getContextLimit,
+} from "../agent/compaction.js";
+import {
+	createProvider,
+	findModel,
+	isKnownModel,
+	MODELS,
+} from "../providers/index.js";
+import {
+	describeSessions,
+	saveClear,
+	saveCompaction,
+	saveModel,
+} from "../session/store.js";
 import { ALL_TOOLS } from "../tools/index.js";
 import type { Message } from "../types.js";
-import { describeSessions, saveCompaction } from "../session/store.js";
 
 export interface ReplState {
 	providerName: string;
@@ -38,7 +52,8 @@ export async function runCommand(
 			break;
 		case "model": {
 			if (!arg) {
-				for (const m of MODELS) log(`${m.id === state.model ? "*" : " "} ${m.provider}  ${m.id}`);
+				for (const m of MODELS)
+					log(`${m.id === state.model ? "*" : " "} ${m.provider}  ${m.id}`);
 				break;
 			}
 			const provider = findModel(arg)?.provider ?? state.providerName;
@@ -48,6 +63,7 @@ export async function runCommand(
 			}
 			state.model = arg;
 			state.providerName = provider;
+			await saveModel(state.sessionId, arg, provider);
 			log(`Model: ${provider}/${arg}`);
 			break;
 		}
@@ -57,23 +73,36 @@ export async function runCommand(
 			break;
 		case "clear":
 			state.messages = [];
+			await saveClear(state.sessionId);
 			log("Conversation cleared.");
 			break;
 		case "context": {
 			const used = estimateTokens(state.messages);
 			const limit = getContextLimit(state.model, state.contextLimit);
-			const percent = limit ? ` (${Math.round((used / limit) * 100)}% of ${limit})` : "";
+			const percent = limit
+				? ` (${Math.round((used / limit) * 100)}% of ${limit})`
+				: "";
 			log(`~${used} tokens${percent}, ${state.messages.length} messages`);
 			break;
 		}
 		case "compact": {
-			const result = await compactMessages(state.messages, createProvider(state.providerName), state.model);
+			const result = await compactMessages(
+				state.messages,
+				createProvider(state.providerName),
+				state.model,
+			);
 			if (!result) {
 				log("Nothing to compact yet.");
 				break;
 			}
-			await saveCompaction(state.sessionId, result.summary, state.messages.length);
-			log(`${state.messages.length} -> ${result.messages.length} messages\n${result.summary}`);
+			await saveCompaction(
+				state.sessionId,
+				result.summary,
+				state.messages.length,
+			);
+			log(
+				`${state.messages.length} -> ${result.messages.length} messages\n${result.summary}`,
+			);
 			state.messages = result.messages;
 			break;
 		}

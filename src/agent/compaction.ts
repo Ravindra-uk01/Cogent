@@ -5,32 +5,46 @@ import type { Message } from "../types.js";
 const KEEP_RECENT = 6;
 const THRESHOLD = 0.75;
 
-export const estimateTokens = (messages: Message[]) => Math.ceil(JSON.stringify(messages).length / 4);
+export const estimateTokens = (messages: Message[]) =>
+	Math.ceil(JSON.stringify(messages).length / 4);
 
-export const getContextLimit = (model: string, override?: number) => override ?? findModel(model)?.contextWindow;
+export const getContextLimit = (model: string, override?: number) =>
+	override ?? findModel(model)?.contextWindow;
 
-export function shouldCompact(messages: Message[], model: string, override?: number): boolean {
+export function shouldCompact(
+	messages: Message[],
+	model: string,
+	override?: number,
+): boolean {
 	const limit = getContextLimit(model, override);
 	return limit !== undefined && estimateTokens(messages) > limit * THRESHOLD;
 }
 
-const isToolResult = (m: Message) => typeof m.content !== "string" && m.content.some((b) => b.type === "tool_result");
+const isToolResult = (m: Message) =>
+	typeof m.content !== "string" &&
+	m.content.some((b) => b.type === "tool_result");
 
 // One short line per message, for the model writing the summary.
 function render(m: Message): string {
 	if (typeof m.content === "string") return `${m.role}: ${m.content}`;
 	const parts = m.content.map((b) => {
 		if (b.type === "text") return b.text;
-		if (b.type === "tool_use") return `[called ${b.name} ${JSON.stringify(b.input).slice(0, 200)}]`;
+		if (b.type === "tool_use")
+			return `[called ${b.name} ${JSON.stringify(b.input).slice(0, 200)}]`;
 		return `[result: ${b.content.slice(0, 200)}]`;
 	});
 	return `${m.role}: ${parts.join(" ")}`;
 }
 
-export async function compactMessages(messages: Message[], provider: Provider, model: string) {
+export async function compactMessages(
+	messages: Message[],
+	provider: Provider,
+	model: string,
+) {
 	let split = Math.max(0, messages.length - KEEP_RECENT);
 	// Never separate a tool result from the call before it.
-	while (split > 0 && isToolResult(messages[split]!)) split--;
+	while (split > 0 && messages.slice(split, split + 1).some(isToolResult))
+		split--;
 	if (split === 0) return null;
 
 	const history = messages.slice(0, split).map(render).join("\n");
@@ -51,6 +65,12 @@ export async function compactMessages(messages: Message[], provider: Provider, m
 	}
 	if (!summary.trim()) return null;
 
-	const first: Message = { role: "user", content: `[Summary of the earlier conversation]: ${summary.trim()}` };
-	return { summary: summary.trim(), messages: [first, ...messages.slice(split)] };
+	const first: Message = {
+		role: "user",
+		content: `[Summary of the earlier conversation]: ${summary.trim()}`,
+	};
+	return {
+		summary: summary.trim(),
+		messages: [first, ...messages.slice(split)],
+	};
 }

@@ -9,7 +9,14 @@ import type { CanUseTool } from "../permissions/types.js";
 import { createProvider } from "../providers/index.js";
 import { saveCompaction, saveMessages } from "../session/store.js";
 import type { Message } from "../types.js";
-import { CHOICES, type DraftItem, InputBox, type Item, PermissionDialog, Row } from "./components.js";
+import {
+	CHOICES,
+	type DraftItem,
+	InputBox,
+	type Item,
+	PermissionDialog,
+	Row,
+} from "./components.js";
 import { Markdown } from "./markdown.js";
 import { SPINNER, theme } from "./theme.js";
 import { pickVerb } from "./verbs.js";
@@ -18,7 +25,10 @@ const THINKING = "thinking"; // shown as a changing word
 const VERB_INTERVAL_MS = 3000;
 
 interface Props {
-	agent: Pick<AgentOptions, "system" | "maxTokens" | "temperature" | "contextLimit">;
+	agent: Pick<
+		AgentOptions,
+		"system" | "maxTokens" | "temperature" | "contextLimit"
+	>;
 	state: ReplState;
 	yolo: boolean;
 }
@@ -47,7 +57,10 @@ export function App({ agent, state: initial, yolo }: Props) {
 
 	useEffect(() => {
 		if (!busy) return;
-		const timer = setInterval(() => setFrame((f) => (f + 1) % SPINNER.length), 80);
+		const timer = setInterval(
+			() => setFrame((f) => (f + 1) % SPINNER.length),
+			80,
+		);
 		return () => clearInterval(timer);
 	}, [busy]);
 
@@ -68,13 +81,19 @@ export function App({ agent, state: initial, yolo }: Props) {
 
 		setSelected(0);
 		const choice = await new Promise<number>((resolve) =>
-			setPending({ text: `Allow ${name}: ${describe(name, toolInput)}`, resolve }),
+			setPending({
+				text: `Allow ${name}: ${describe(name, toolInput)}`,
+				resolve,
+			}),
 		);
 		setPending(null);
 
 		if (choice === 1) alwaysAllowed.current.add(name);
 		if (choice < 2) return { behavior: "allow" };
-		return { behavior: "deny", message: `The user denied ${name}. Do not retry; ask what they want instead.` };
+		return {
+			behavior: "deny",
+			message: `The user denied ${name}. Do not retry; ask what they want instead.`,
+		};
 	};
 
 	async function runTurn(text: string) {
@@ -114,7 +133,10 @@ export function App({ agent, state: initial, yolo }: Props) {
 				});
 				setActivity(THINKING);
 			} else if (event.type === "compacted") {
-				push({ kind: "notice", text: `Compacted: ${event.before} -> ${event.after} messages` });
+				push({
+					kind: "notice",
+					text: `Compacted: ${event.before} -> ${event.after} messages`,
+				});
 				await saveCompaction(sessionId, event.summary, event.before);
 			} else if (event.type === "agent_end") {
 				state.current.messages = event.messages;
@@ -132,7 +154,9 @@ export function App({ agent, state: initial, yolo }: Props) {
 			if (!text.startsWith("/")) return await runTurn(text);
 
 			const output: string[] = [];
-			const quit = await runCommand(text, state.current, (line) => output.push(line));
+			const quit = await runCommand(text, state.current, (line) =>
+				output.push(line),
+			);
 			if (quit) return exit();
 			if (text === "/clear") {
 				setItems([]);
@@ -140,7 +164,11 @@ export function App({ agent, state: initial, yolo }: Props) {
 			}
 			push({ kind: "notice", text: output.join("\n") });
 		} catch (err) {
-			push({ kind: "notice", text: err instanceof Error ? err.message : String(err), error: true });
+			push({
+				kind: "notice",
+				text: err instanceof Error ? err.message : String(err),
+				error: true,
+			});
 		} finally {
 			setStreaming("");
 			setActivity("");
@@ -149,7 +177,8 @@ export function App({ agent, state: initial, yolo }: Props) {
 
 	useInput((char, key) => {
 		if (pending) {
-			if (key.upArrow) setSelected((s) => (s + CHOICES.length - 1) % CHOICES.length);
+			if (key.upArrow)
+				setSelected((s) => (s + CHOICES.length - 1) % CHOICES.length);
 			else if (key.downArrow) setSelected((s) => (s + 1) % CHOICES.length);
 			else if (key.escape) pending.resolve(2);
 			else if (key.return) pending.resolve(selected);
@@ -163,15 +192,24 @@ export function App({ agent, state: initial, yolo }: Props) {
 		else if (char && !key.ctrl && !key.meta) setInput((v) => v + char);
 	});
 
-	const limit = getContextLimit(state.current.model, state.current.contextLimit);
+	const limit = getContextLimit(
+		state.current.model,
+		state.current.contextLimit,
+	);
 	const used = estimateTokens(state.current.messages);
 
 	return (
 		<Box flexDirection="column">
-			<Static key={cleared} items={items}>{(item) => <Row key={item.id} item={item} />}</Static>
+			<Static key={cleared} items={items}>
+				{(item) => <Row key={item.id} item={item} />}
+			</Static>
 
 			{streaming && <Markdown text={streaming} />}
-			{busy && !pending && <Text color={theme.accent}>{`${SPINNER[frame]} ${activity === THINKING ? `${verb}…` : activity}`}</Text>}
+			{busy && !pending && (
+				<Text
+					color={theme.accent}
+				>{`${SPINNER[frame]} ${activity === THINKING ? `${verb}…` : activity}`}</Text>
+			)}
 
 			{pending ? (
 				<PermissionDialog text={pending.text} selected={selected} />

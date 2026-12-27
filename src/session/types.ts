@@ -11,4 +11,6 @@ export interface Session {
 export type SessionEntry =
 	| ({ type: "session_info" } & Omit<Session, "messages">)
 	| { type: "message"; message: Message }
+	| { type: "clear" }
+	| { type: "model"; model: string; provider: string }
 	| { type: "compaction"; summary: string; original_count: number };

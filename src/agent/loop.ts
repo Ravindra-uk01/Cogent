@@ -1,6 +1,12 @@
+import { denyAll } from "../permissions/types.js";
 import { getTool, toToolDefinitions } from "../tools/index.js";
 import type { ToolResult } from "../tools/types.js";
-import type { ContentBlock, Message, ToolResultBlock, Usage } from "../types.js";
+import type {
+	ContentBlock,
+	Message,
+	ToolResultBlock,
+	Usage,
+} from "../types.js";
 import { compactMessages, shouldCompact } from "./compaction.js";
 import type { AgentEvent, AgentOptions } from "./types.js";
 
@@ -24,11 +30,20 @@ export async function* runAgent(
 
 	for (let turn = 0; turn < maxTurns; turn++) {
 		if (shouldCompact(messages, options.model, options.contextLimit)) {
-			const result = await compactMessages(messages, options.provider, options.model);
+			const result = await compactMessages(
+				messages,
+				options.provider,
+				options.model,
+			);
 			if (result) {
 				const before = messages.length;
 				messages.splice(0, before, ...result.messages);
-				yield { type: "compacted", summary: result.summary, before, after: messages.length };
+				yield {
+					type: "compacted",
+					summary: result.summary,
+					before,
+					after: messages.length,
+				};
 			}
 		}
 
@@ -78,7 +93,12 @@ export async function* runAgent(
 				input: input ?? {},
 			});
 
-			yield { type: "tool_start", id: call.id, name: call.name, input: input ?? {} };
+			yield {
+				type: "tool_start",
+				id: call.id,
+				name: call.name,
+				input: input ?? {},
+			};
 			const result = await runTool(options, call.name, input);
 			yield {
 				type: "tool_end",
@@ -138,10 +158,11 @@ async function runTool(
 	const fail = (output: string) => ({ output, isError: true });
 
 	const tool = getTool(name);
-	if (!tool) return fail(`Error: unknown tool ${name}`);
-	if (!input) return fail("Error: tool input was not a valid JSON object");
+	if (!tool) return fail(`Error: Unknown tool ${name}`);
+	if (!input)
+		return fail("Error: tool input is not valid JSON (expected an object)");
 	if (!tool.readOnly) {
-		const permission = await options.canUseTool(name, input);
+		const permission = await (options.canUseTool ?? denyAll)(name, input);
 		if (permission.behavior === "deny") return fail(permission.message);
 	}
 	return tool.execute(input);

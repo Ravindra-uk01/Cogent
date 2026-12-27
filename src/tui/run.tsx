@@ -3,7 +3,12 @@ import type { ReplState } from "../modes/commands.js";
 import type { Options } from "../modes/interactive.js";
 import { App } from "./App.js";
 
-export async function runTui({ yolo, session, providerName, ...agent }: Options): Promise<void> {
+export async function runTui({
+	yolo,
+	session,
+	providerName,
+	...agent
+}: Options): Promise<void> {
 	const state: ReplState = {
 		providerName,
 		model: agent.model,

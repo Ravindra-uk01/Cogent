@@ -7,7 +7,11 @@ import { getTool } from "../src/tools/index.js";
 
 const original = process.cwd();
 const dir = mkdtempSync(join(tmpdir(), "cogent-git-"));
-const run = (name: string, input: Record<string, unknown> = {}) => getTool(name)!.execute(input);
+const run = (name: string, input: Record<string, unknown> = {}) => {
+	const tool = getTool(name);
+	if (!tool) throw new Error(`No tool named ${name}`);
+	return tool.execute(input);
+};
 
 beforeAll(() => {
 	process.chdir(dir);
