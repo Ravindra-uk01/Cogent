@@ -11,6 +11,7 @@ export interface AgentOptions {
 	maxTokens?: number | undefined;
 	maxTurns?: number;
 	temperature?: number | undefined;
+	contextLimit?: number | undefined; // overrides the model's context window
 }
 
 export type AgentEvent =
@@ -18,4 +19,5 @@ export type AgentEvent =
 	| { type: "tool_start"; name: string; input: Record<string, unknown> }
 	| { type: "tool_end"; name: string; result: string; isError: boolean }
 	| { type: "turn_end"; usage: Usage }
-	| { type: "agent_end"; messages: Message[]; newMessages: Message[] };
+	| { type: "agent_end"; messages: Message[]; newMessages: Message[] }
+	| { type: "compacted"; summary: string; before: number; after: number }

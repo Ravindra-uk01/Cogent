@@ -39,6 +39,7 @@ export async function main(argv: string[]): Promise<void> {
 		system: await buildSystemPrompt(settings.systemPromptExtra),
 		maxTokens: settings.maxTokens,
 		temperature: settings.temperature,
+		contextLimit: args.contextLimit,
 	};
 
 	if (!message) return runInteractiveMode({ ...base, providerName, yolo: args.yolo, session });

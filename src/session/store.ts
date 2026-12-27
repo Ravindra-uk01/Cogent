@@ -25,6 +25,10 @@ export async function saveMessages(id: string, messages: Message[]): Promise<voi
 	);
 }
 
+export async function saveCompaction(id: string, summary: string, originalCount: number): Promise<void> {
+	await append(id, [{ type: "compaction", summary, original_count: originalCount }]);
+}
+
 export async function loadSession(id: string): Promise<Session | null> {
 	const raw = await readFile(sessionPath(id), "utf-8").catch(() => null);
 	if (raw === null) return null;

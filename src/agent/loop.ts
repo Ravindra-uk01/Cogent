@@ -1,6 +1,7 @@
 import { getTool, toToolDefinitions } from "../tools/index.js";
 import type { ToolResult } from "../tools/types.js";
-import type { ContentBlock, ToolResultBlock, Usage } from "../types.js";
+import type { ContentBlock, Message, ToolResultBlock, Usage } from "../types.js";
+import { compactMessages, shouldCompact } from "./compaction.js";
 import type { AgentEvent, AgentOptions } from "./types.js";
 
 const DEFAULT_MAX_TOKENS = 8192;
@@ -17,9 +18,20 @@ export async function* runAgent(
 	options: AgentOptions,
 ): AsyncGenerator<AgentEvent> {
 	const messages = [...options.messages];
+	// Kept separately: compaction shortens `messages`.
+	const newMessages: Message[] = [];
 	const maxTurns = options.maxTurns ?? DEFAULT_MAX_TURNS;
 
 	for (let turn = 0; turn < maxTurns; turn++) {
+		if (shouldCompact(messages, options.model, options.contextLimit)) {
+			const result = await compactMessages(messages, options.provider, options.model);
+			if (result) {
+				const before = messages.length;
+				messages.splice(0, before, ...result.messages);
+				yield { type: "compacted", summary: result.summary, before, after: messages.length };
+			}
+		}
+
 		let text = "";
 		const calls: ToolCall[] = [];
 		let usage: Usage = { input_tokens: 0, output_tokens: 0 };
@@ -84,8 +96,11 @@ export async function* runAgent(
 		}
 
 		// Keep the history complete, so a chat can continue from it.
-		if (reply.length) messages.push({ role: "assistant", content: reply });
-		if (results.length) messages.push({ role: "user", content: results });
+		const added: Message[] = [];
+		if (reply.length) added.push({ role: "assistant", content: reply });
+		if (results.length) added.push({ role: "user", content: results });
+		messages.push(...added);
+		newMessages.push(...added);
 
 		yield { type: "turn_end", usage };
 		if (calls.length === 0) break;
@@ -98,7 +113,6 @@ export async function* runAgent(
 		}
 	}
 
-	const newMessages = messages.slice(options.messages.length);
 	yield { type: "agent_end", messages, newMessages };
 }
 

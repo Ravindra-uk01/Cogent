@@ -1,6 +1,6 @@
 import { runAgent } from "../agent/loop.js";
 import type { AgentOptions } from "../agent/types.js";
-import { saveMessages } from "../session/store.js";
+import { saveCompaction, saveMessages } from "../session/store.js";
 import type { Message } from "../types.js";
 
 export async function runPrintMode(options: AgentOptions & { sessionId: string }): Promise<Message[]> {
@@ -18,6 +18,10 @@ export async function runPrintMode(options: AgentOptions & { sessionId: string }
 				break;
 			case "turn_end":
 				console.error(`\n[tokens: in=${event.usage.input_tokens} out=${event.usage.output_tokens}]`);
+				break;
+			case "compacted":
+				console.error(`\n[compacted: ${event.before} -> ${event.after} messages]`);
+				await saveCompaction(options.sessionId, event.summary, event.before);
 				break;
 			case "agent_end":
 				history = event.messages;

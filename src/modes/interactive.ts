@@ -8,7 +8,7 @@ import { type ReplState, runCommand } from "./commands.js";
 import { runPrintMode } from "./print.js";
 import type { Session } from "../session/types.js";
 
-type Options = Pick<AgentOptions, "model" | "system" | "maxTokens" | "temperature"> & {
+type Options = Pick<AgentOptions, "model" | "system" | "maxTokens" | "temperature" | "contextLimit"> & {
 	providerName: string;
 	yolo: boolean;
 	session: Session;
@@ -21,7 +21,7 @@ export async function runInteractiveMode({ yolo, session, providerName, ...agent
 	rl.on("SIGINT", () => process.exit(0)); // Ctrl+C
 
 	const canUseTool = yolo ? allowAll : createPromptPermission(rl);
-	const state: ReplState = { providerName, model: agent.model, messages: session.messages, sessionId: session.id };
+	const state: ReplState = { providerName, model: agent.model, messages: session.messages, sessionId: session.id, contextLimit: agent.contextLimit };
 	console.log(`cogent - ${providerName}/${agent.model}. Type /help for commands.`);
 
 	while (true) {
@@ -34,7 +34,11 @@ export async function runInteractiveMode({ yolo, session, providerName, ...agent
 		if (!line) continue;
 
 		if (line.startsWith("/")) {
-			if (await runCommand(line, state)) break;
+			try {
+				if (await runCommand(line, state)) break;
+			} catch (err) {
+				console.error("Error:", err instanceof Error ? err.message : err);
+			}
 			continue;
 		}
 

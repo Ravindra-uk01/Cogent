@@ -1,18 +1,22 @@
-import { findModel, isKnownModel, MODELS } from "../providers/index.js";
+import { compactMessages, estimateTokens, getContextLimit } from "../agent/compaction.js";
+import { createProvider, findModel, isKnownModel, MODELS } from "../providers/index.js";
 import { ALL_TOOLS } from "../tools/index.js";
 import type { Message } from "../types.js";
-import { describeSessions } from "../session/store.js";
+import { describeSessions, saveCompaction } from "../session/store.js";
 
 export interface ReplState {
 	providerName: string;
 	model: string;
 	messages: Message[];
 	sessionId: string;
+	contextLimit?: number | undefined;
 }
 
 const HELP = `/model [id]  Show or switch the model
 /tools       List tools
 /clear       Forget the conversation
+/context     Show how full the context window is
+/compact     Summarize older messages now
 /help        Show this help
 /sessions    List saved sessions
 /session     Show this session's id
@@ -51,6 +55,24 @@ export async function runCommand(line: string, state: ReplState): Promise<boolea
 			state.messages = [];
 			console.log("Conversation cleared.");
 			break;
+		case "context": {
+			const used = estimateTokens(state.messages);
+			const limit = getContextLimit(state.model, state.contextLimit);
+			const percent = limit ? ` (${Math.round((used / limit) * 100)}% of ${limit})` : "";
+			console.log(`~${used} tokens${percent}, ${state.messages.length} messages`);
+			break;
+		}
+		case "compact": {
+			const result = await compactMessages(state.messages, createProvider(state.providerName), state.model);
+			if (!result) {
+				console.log("Nothing to compact yet.");
+				break;
+			}
+			await saveCompaction(state.sessionId, result.summary, state.messages.length);
+			console.log(`${state.messages.length} -> ${result.messages.length} messages\n${result.summary}`);
+			state.messages = result.messages;
+			break;
+		}
 		case "sessions":
 			console.log(await describeSessions());
 			break;

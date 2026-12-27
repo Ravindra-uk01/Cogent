@@ -11,6 +11,7 @@ export interface CliArgs {
 	session?: string;
 	listSessions: boolean;
 	listModels: boolean;
+	contextLimit?: number | undefined;
 }
 
 export function parseArgs(argv: string[]): CliArgs {
@@ -27,11 +28,14 @@ export function parseArgs(argv: string[]): CliArgs {
 			"list-models": { type: "boolean", default: false },
 			session: { type: "string" },
 			"list-sessions": { type: "boolean", default: false },
+			"context-limit": { type: "string" },
 		},
 	});
 
-	const { "list-sessions": listSessions, "list-models": listModels, ...rest } = values;
-	return { ...rest, listSessions, listModels, message: positionals.join(" ") || undefined };
+	const { "list-sessions": listSessions, "list-models": listModels, "context-limit": limit, ...rest } = values;
+	const contextLimit = limit === undefined ? undefined : Number(limit);
+	if (contextLimit !== undefined && !(contextLimit > 0)) throw new Error("--context-limit needs a positive number");
+	return { ...rest, listSessions, listModels, contextLimit, message: positionals.join(" ") || undefined };
 }
 
 export const HELP = `cogent - minimal coding agent
@@ -44,6 +48,7 @@ OPTIONS
   --model <id>    Model to use
   --provider <name>  openai, anthropic, gemini or groq
   --list-models   List models
+  --context-limit <n>  Pretend the context window is n tokens
   --yolo          Let tools write files and run commands
   -p, --print     Stream output and exit
   -v, --version   Show version
