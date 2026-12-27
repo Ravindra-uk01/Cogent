@@ -98,7 +98,8 @@ export async function* runAgent(
 		}
 	}
 
-	yield { type: "agent_end", messages };
+	const newMessages = messages.slice(options.messages.length);
+	yield { type: "agent_end", messages, newMessages };
 }
 
 // undefined = the model sent something that isn't a JSON object

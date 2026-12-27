@@ -6,7 +6,9 @@ export interface CliArgs {
 	version: boolean;
 	help: boolean;
 	model?: string;
-	message?: string;
+	message?: string | undefined;
+	session?: string;
+	listSessions: boolean;
 }
 
 export function parseArgs(argv: string[]): CliArgs {
@@ -19,11 +21,13 @@ export function parseArgs(argv: string[]): CliArgs {
 			version: { type: "boolean", short: "v", default: false },
 			help: { type: "boolean", short: "h", default: false },
 			model: { type: "string" },
+			session: { type: "string" },
+			"list-sessions": { type: "boolean", default: false },
 		},
 	});
 
-	const message = positionals.join(" ");
-	return message ? { ...values, message } : values;
+	const { "list-sessions": listSessions, ...rest } = values;
+	return { ...rest, listSessions, message: positionals.join(" ") || undefined };
 }
 
 export const HELP = `cogent - minimal coding agent
@@ -37,4 +41,8 @@ OPTIONS
   --yolo          Let tools write files and run commands
   -p, --print     Stream output and exit
   -v, --version   Show version
-  -h, --help      Show this help`;
+  -h, --help      Show this help
+  --session <id>   Resume a session
+  --list-sessions  List saved sessions 
+  `;
+

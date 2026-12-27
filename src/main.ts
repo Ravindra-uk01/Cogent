@@ -7,11 +7,13 @@ import { runPrintMode } from "./modes/print.js";
 import { createPromptPermission } from "./permissions/prompt.js";
 import { allowAll, denyAll } from "./permissions/types.js";
 import { createOpenAIProvider } from "./providers/openai.js";
+import { createSession, describeSessions, loadSession } from "./session/store.js";
 
 export async function main(argv: string[]): Promise<void> {
 	const args = parseArgs(argv);
 	if (args.help) return console.log(HELP);
 	if (args.version) return console.log("cogent 0.1.0");
+	if (args.listSessions) return console.log(await describeSessions());
 
 	const message =
 		args.message ?? (process.stdin.isTTY ? undefined : await readStdin());
@@ -21,21 +23,23 @@ export async function main(argv: string[]): Promise<void> {
 	const apiKey = process.env.OPENAI_API_KEY;
 	if (!apiKey) throw new Error("Missing OPENAI_API_KEY");
 
-	const settings = await loadSettings();
+		const settings = await loadSettings();
+	const resumed = args.session ? await loadSession(args.session) : undefined;
+	if (resumed === null) throw new Error(`No such session: ${args.session}`);
+
+	const model =
+		args.model ?? resumed?.model ?? settings.model ?? process.env.OPENAI_CHAT_MODEL ?? "gpt-4.1-mini";
+	const session = resumed ?? (await createSession(model));
+
 	const agent = {
 		provider: createOpenAIProvider(apiKey),
-		// A flag beats settings, which beat the default.
-		model:
-			args.model ??
-			settings.model ??
-			process.env.OPENAI_CHAT_MODEL ??
-			"gpt-4.1-mini",
+		model,
 		system: await buildSystemPrompt(settings.systemPromptExtra),
 		maxTokens: settings.maxTokens,
 		temperature: settings.temperature,
 	};
 
-	if (!message) return runInteractiveMode({ ...agent, yolo: args.yolo });
+	if (!message) return runInteractiveMode({ ...agent, yolo: args.yolo, session });
 
 	const rl =
 		!args.yolo && process.stdin.isTTY
@@ -46,7 +50,8 @@ export async function main(argv: string[]): Promise<void> {
 	try {
 		await runPrintMode({
 			...agent,
-			messages: [{ role: "user", content: message }],
+			messages: [...session.messages, { role: "user", content: message }],
+			sessionId: session.id,
 			canUseTool: args.yolo
 				? allowAll
 				: rl
