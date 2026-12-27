@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: these lists only grow, they never reorder
 // Streaming view — one tick at a time from the SSE chunk to the pixel.
 //
 // Four lanes, left to right: the raw chunks generateContentStream() yields, the
@@ -7,7 +8,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Messages } from "../components/Inspector.jsx";
-import { HResizer, Resizer, useInspectorWidth, useTerminalHeight } from "../components/Resizer.jsx";
+import {
+	HResizer,
+	Resizer,
+	useInspectorWidth,
+	useTerminalHeight,
+} from "../components/Resizer.jsx";
 import { buildTicks, foldTo } from "../data/stream.js";
 
 const SPEEDS = [
@@ -55,10 +61,13 @@ function streamDetail(e) {
 
 function agentDetail(e) {
 	if (e.type === "text_delta") return JSON.stringify(e.delta);
-	if (e.type === "tool_start") return `${e.name}(${clip(JSON.stringify(e.input), 60)})`;
-	if (e.type === "tool_end") return `${e.name} → ${e.isError ? "is_error " : ""}${clip(e.result, 50)}`;
+	if (e.type === "tool_start")
+		return `${e.name}(${clip(JSON.stringify(e.input), 60)})`;
+	if (e.type === "tool_end")
+		return `${e.name} → ${e.isError ? "is_error " : ""}${clip(e.result, 50)}`;
 	if (e.type === "tool_denied") return `${e.name} · never executed`;
-	if (e.type === "turn_end") return `${e.stop_reason} · ${e.usage.input_tokens} in / ${e.usage.output_tokens} out`;
+	if (e.type === "turn_end")
+		return `${e.stop_reason} · ${e.usage.input_tokens} in / ${e.usage.output_tokens} out`;
 	if (e.type === "agent_end") return `${e.messages} · new ${e.newMessages}`;
 	return "";
 }
@@ -71,12 +80,14 @@ function useFollow(deps) {
 
 	const onScroll = useCallback(() => {
 		const el = ref.current;
-		if (el) pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
+		if (el)
+			pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
 	}, []);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: caller passes the deps
 	useEffect(() => {
-		if (ref.current && pinned.current) ref.current.scrollTop = ref.current.scrollHeight;
+		if (ref.current && pinned.current)
+			ref.current.scrollTop = ref.current.scrollHeight;
+		// biome-ignore lint/correctness/useExhaustiveDependencies: the caller passes the list
 	}, deps);
 
 	return { ref, onScroll };
@@ -106,7 +117,11 @@ function LoopState({ blocks, pending, open, usage }) {
 			<div className="state-head">
 				assistantBlocks<span>[{blocks.length}]</span>
 			</div>
-			{blocks.length === 0 ? <div className="state-empty">empty — declared at the top of the turn</div> : null}
+			{blocks.length === 0 ? (
+				<div className="state-empty">
+					empty — declared at the top of the turn
+				</div>
+			) : null}
 			{blocks.map((b, i) => (
 				<div className={`state-blk ${b.type}`} key={`${b.type}-${i}`}>
 					<div className="state-blk-head">
@@ -114,7 +129,9 @@ function LoopState({ blocks, pending, open, usage }) {
 						{b.name ? ` · ${b.name}` : ""}
 						{b.type === "text" ? ` · ${b.text.length} chars` : ""}
 					</div>
-					<pre>{b.type === "text" ? b.text : JSON.stringify(b.input, null, 2)}</pre>
+					<pre>
+						{b.type === "text" ? b.text : JSON.stringify(b.input, null, 2)}
+					</pre>
 				</div>
 			))}
 
@@ -123,7 +140,9 @@ function LoopState({ blocks, pending, open, usage }) {
 			</div>
 			{pendingIds.length === 0 ? (
 				<div className="state-empty">
-					{open ? "nothing half-assembled right now" : "drained — every call became a tool_use block"}
+					{open
+						? "nothing half-assembled right now"
+						: "drained — every call became a tool_use block"}
 				</div>
 			) : null}
 			{pendingIds.map((id) => (
@@ -152,20 +171,30 @@ function Transcript({ transcript, done, streaming }) {
 
 	return (
 		<div className="term" ref={ref} onScroll={onScroll}>
-			{transcript.length === 0 ? <div className="dim">waiting for the first text_delta…</div> : null}
+			{transcript.length === 0 ? (
+				<div className="dim">waiting for the first text_delta…</div>
+			) : null}
 			{transcript.map((row, i) =>
 				row.kind === "text" ? (
 					<div className="row assistant" key={i}>
 						<span className="caret">⏺ </span>
 						{row.text}
-						{streaming && i === transcript.length - 1 ? <span className="cursor">▊</span> : null}
+						{streaming && i === transcript.length - 1 ? (
+							<span className="cursor">▊</span>
+						) : null}
 					</div>
 				) : (
 					<div className="row" key={i}>
 						<div className="toolrow">
 							⏺ {row.name}({Object.values(row.input)[0]})
 						</div>
-						<div className={row.state === "denied" || row.state === "error" ? "err" : "result"}>
+						<div
+							className={
+								row.state === "denied" || row.state === "error"
+									? "err"
+									: "result"
+							}
+						>
 							{"  ⎿ "}
 							{row.state === "running"
 								? "running…"
@@ -206,13 +235,17 @@ export default function StreamPage({ nav, answer, setAnswer }) {
 		window.location.hash = `stream/${answer}/${index}`;
 	}, [answer, index]);
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `index` restarts the timer for each step
 	useEffect(() => {
 		if (!playing) return;
 		if (atEnd) {
 			setPlaying(false);
 			return;
 		}
-		const t = setTimeout(() => setIndex((i) => Math.min(ticks.length - 1, i + 1)), SPEEDS[speed].ms);
+		const t = setTimeout(
+			() => setIndex((i) => Math.min(ticks.length - 1, i + 1)),
+			SPEEDS[speed].ms,
+		);
 		return () => clearTimeout(t);
 	}, [playing, index, atEnd, speed, ticks.length]);
 
@@ -245,7 +278,10 @@ export default function StreamPage({ nav, answer, setAnswer }) {
 			<header className="header">
 				<div className="brand">
 					<b>cogent</b>
-					<span>streaming · generateContentStream → StreamEvent → loop → AgentEvent → your screen</span>
+					<span>
+						streaming · generateContentStream → StreamEvent → loop → AgentEvent
+						→ your screen
+					</span>
 				</div>
 				{nav}
 				<div className="spacer" />
@@ -253,10 +289,18 @@ export default function StreamPage({ nav, answer, setAnswer }) {
 				<div className="field">
 					<span>Write permission</span>
 					<div className="seg">
-						<button type="button" className={answer === "allow" ? "on" : ""} onClick={() => setAnswer("allow")}>
+						<button
+							type="button"
+							className={answer === "allow" ? "on" : ""}
+							onClick={() => setAnswer("allow")}
+						>
 							allow
 						</button>
-						<button type="button" className={answer === "deny" ? "on" : ""} onClick={() => setAnswer("deny")}>
+						<button
+							type="button"
+							className={answer === "deny" ? "on" : ""}
+							onClick={() => setAnswer("deny")}
+						>
 							deny
 						</button>
 					</div>
@@ -271,10 +315,20 @@ export default function StreamPage({ nav, answer, setAnswer }) {
 			<div className="body">
 				<div className="left">
 					<div className="lanes">
-						<Lane title="1 · SSE chunk" sub="@google/genai" count={s.chunks.length} live={s.open}>
-							{s.chunks.length === 0 ? <div className="state-empty">no chunk has arrived yet</div> : null}
+						<Lane
+							title="1 · SSE chunk"
+							sub="@google/genai"
+							count={s.chunks.length}
+							live={s.open}
+						>
+							{s.chunks.length === 0 ? (
+								<div className="state-empty">no chunk has arrived yet</div>
+							) : null}
 							{s.chunks.map((c) => (
-								<div className={`chunk ${c.tick === index ? "fresh" : ""}`} key={c.tick}>
+								<div
+									className={`chunk ${c.tick === index ? "fresh" : ""}`}
+									key={c.tick}
+								>
 									<div className="chunk-head">
 										turn {c.turn} · chunk {c.n}
 									</div>
@@ -283,24 +337,57 @@ export default function StreamPage({ nav, answer, setAnswer }) {
 							))}
 						</Lane>
 
-						<Lane title="2 · StreamEvent" sub="providers/gemini.ts" count={s.stream.length} live={s.open}>
-							{s.stream.length === 0 ? <div className="state-empty">complete() has yielded nothing</div> : null}
+						<Lane
+							title="2 · StreamEvent"
+							sub="providers/gemini.ts"
+							count={s.stream.length}
+							live={s.open}
+						>
+							{s.stream.length === 0 ? (
+								<div className="state-empty">
+									complete() has yielded nothing
+								</div>
+							) : null}
 							{s.stream.map((e, i) => (
-								<div className={`ev ${e.tick === index ? "fresh" : ""}`} key={i}>
-									<span className={`ev-type ${STREAM_COLOR[e.type]}`}>{e.type}</span>
+								<div
+									className={`ev ${e.tick === index ? "fresh" : ""}`}
+									key={i}
+								>
+									<span className={`ev-type ${STREAM_COLOR[e.type]}`}>
+										{e.type}
+									</span>
 									<span className="ev-detail">{streamDetail(e)}</span>
 								</div>
 							))}
 						</Lane>
 
-						<Lane title="3 · loop locals" sub="agent/loop.ts:55" count={s.blocks.length}>
-							<LoopState blocks={s.blocks} pending={s.pending} open={s.open} usage={s.usage} />
+						<Lane
+							title="3 · loop locals"
+							sub="agent/loop.ts:55"
+							count={s.blocks.length}
+						>
+							<LoopState
+								blocks={s.blocks}
+								pending={s.pending}
+								open={s.open}
+								usage={s.usage}
+							/>
 						</Lane>
 
-						<Lane title="4 · AgentEvent" sub="runAgent() yields" count={s.agent.length} live={s.open}>
+						<Lane
+							title="4 · AgentEvent"
+							sub="runAgent() yields"
+							count={s.agent.length}
+							live={s.open}
+						>
 							{s.agent.map((e, i) => (
-								<div className={`ev ${e.tick === index ? "fresh" : ""}`} key={i}>
-									<span className={`ev-type ${AGENT_COLOR[e.type]}`}>{e.type}</span>
+								<div
+									className={`ev ${e.tick === index ? "fresh" : ""}`}
+									key={i}
+								>
+									<span className={`ev-type ${AGENT_COLOR[e.type]}`}>
+										{e.type}
+									</span>
 									<span className="ev-detail">{agentDetail(e)}</span>
 								</div>
 							))}
@@ -320,7 +407,12 @@ export default function StreamPage({ nav, answer, setAnswer }) {
 						<button type="button" onClick={() => go(-1)} disabled={index === 0}>
 							◀
 						</button>
-						<button type="button" className="primary" onClick={() => setPlaying((p) => !p)} disabled={atEnd}>
+						<button
+							type="button"
+							className="primary"
+							onClick={() => setPlaying((p) => !p)}
+							disabled={atEnd}
+						>
 							{playing ? "❚❚ pause" : "▶ stream"}
 						</button>
 						<button type="button" onClick={() => go(1)} disabled={atEnd}>
@@ -328,7 +420,12 @@ export default function StreamPage({ nav, answer, setAnswer }) {
 						</button>
 						<div className="seg">
 							{SPEEDS.map((sp, i) => (
-								<button type="button" key={sp.label} className={speed === i ? "on" : ""} onClick={() => setSpeed(i)}>
+								<button
+									type="button"
+									key={sp.label}
+									className={speed === i ? "on" : ""}
+									onClick={() => setSpeed(i)}
+								>
 									{sp.label}
 								</button>
 							))}
@@ -355,13 +452,21 @@ export default function StreamPage({ nav, answer, setAnswer }) {
 						</span>
 					</div>
 
-					<HResizer height={termHeight} setHeight={setTermHeight} fallback={210} />
+					<HResizer
+						height={termHeight}
+						setHeight={setTermHeight}
+						fallback={210}
+					/>
 
 					<div className="term-wrap stream-term" style={{ height: termHeight }}>
 						<div className="pane-head">
 							<span>rendered from AgentEvents — what you actually see</span>
 						</div>
-						<Transcript transcript={s.transcript} done={s.done} streaming={s.open && !playing ? false : s.open} />
+						<Transcript
+							transcript={s.transcript}
+							done={s.done}
+							streaming={s.open && !playing ? false : s.open}
+						/>
 					</div>
 				</div>
 
@@ -381,10 +486,18 @@ export default function StreamPage({ nav, answer, setAnswer }) {
 					<div className="pane-head">
 						<span>inspector</span>
 						<div className="tabs">
-							<button type="button" className={tab === "source" ? "on" : ""} onClick={() => setTab("source")}>
+							<button
+								type="button"
+								className={tab === "source" ? "on" : ""}
+								onClick={() => setTab("source")}
+							>
 								source
 							</button>
-							<button type="button" className={tab === "messages" ? "on" : ""} onClick={() => setTab("messages")}>
+							<button
+								type="button"
+								className={tab === "messages" ? "on" : ""}
+								onClick={() => setTab("messages")}
+							>
 								messages[{s.messages.length}]
 							</button>
 						</div>
@@ -402,8 +515,9 @@ export default function StreamPage({ nav, answer, setAnswer }) {
 								</div>
 							) : (
 								<div className="empty">
-									No new source on this tick — it is the same chunk loop running again. Step to a tick that changes
-									control flow to see the code.
+									No new source on this tick — it is the same chunk loop running
+									again. Step to a tick that changes control flow to see the
+									code.
 								</div>
 							)
 						) : (

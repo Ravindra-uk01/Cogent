@@ -1,7 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { HResizer, Resizer, useInspectorWidth, useTerminalHeight } from "../components/Resizer.jsx";
 import { Canvas } from "../components/Canvas.jsx";
-import { EventLog, Messages, Payloads, StepHead } from "../components/Inspector.jsx";
+import {
+	EventLog,
+	Messages,
+	Payloads,
+	StepHead,
+} from "../components/Inspector.jsx";
+import {
+	HResizer,
+	Resizer,
+	useInspectorWidth,
+	useTerminalHeight,
+} from "../components/Resizer.jsx";
 import { Terminal } from "../components/Terminal.jsx";
 import { replay, stepsFor, viewStep } from "../data/scenario.js";
 
@@ -14,7 +24,9 @@ const SPEEDS = [
 // The whole view is three values, so keep them in the URL hash — #tui/deny/18
 // reopens exactly this frame of the run.
 function readHash() {
-	const [mode, answer, index] = (window.location.hash.slice(1) || "").split("/");
+	const [mode, answer, index] = (window.location.hash.slice(1) || "").split(
+		"/",
+	);
 	return {
 		mode: mode === "tui" ? "tui" : "print",
 		answer: answer === "deny" ? "deny" : "allow",
@@ -33,8 +45,14 @@ export default function FlowPage({ nav }) {
 	const [termHeight, setTermHeight] = useTerminalHeight(300);
 
 	const steps = useMemo(() => stepsFor(mode), [mode]);
-	const step = useMemo(() => viewStep(steps[index] ?? steps[0], mode, answer), [steps, index, mode, answer]);
-	const world = useMemo(() => replay(steps, index, mode, answer), [steps, index, mode, answer]);
+	const step = useMemo(
+		() => viewStep(steps[index] ?? steps[0], mode, answer),
+		[steps, index, mode, answer],
+	);
+	const world = useMemo(
+		() => replay(steps, index, mode, answer),
+		[steps, index, mode, answer],
+	);
 
 	// Everything touched so far stays lit, so the canvas reads as a trace and not
 	// just a spotlight.
@@ -51,13 +69,17 @@ export default function FlowPage({ nav }) {
 
 	const atEnd = index >= steps.length - 1;
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `index` restarts the timer for each step
 	useEffect(() => {
 		if (!playing) return;
 		if (atEnd) {
 			setPlaying(false);
 			return;
 		}
-		const t = setTimeout(() => setIndex((i) => Math.min(steps.length - 1, i + 1)), SPEEDS[speed].ms);
+		const t = setTimeout(
+			() => setIndex((i) => Math.min(steps.length - 1, i + 1)),
+			SPEEDS[speed].ms,
+		);
 		return () => clearTimeout(t);
 	}, [playing, index, atEnd, speed, steps.length]);
 
@@ -71,10 +93,13 @@ export default function FlowPage({ nav }) {
 		window.location.hash = `${mode}/${answer}/${index}`;
 	}, [mode, answer, index]);
 
-	const go = useCallback((delta) => {
-		setPlaying(false);
-		setIndex((i) => Math.max(0, Math.min(steps.length - 1, i + delta)));
-	}, [steps.length]);
+	const go = useCallback(
+		(delta) => {
+			setPlaying(false);
+			setIndex((i) => Math.max(0, Math.min(steps.length - 1, i + delta)));
+		},
+		[steps.length],
+	);
 
 	useEffect(() => {
 		const onKey = (e) => {
@@ -97,7 +122,10 @@ export default function FlowPage({ nav }) {
 			<header className="header">
 				<div className="brand">
 					<b>cogent</b>
-					<span>dataflow · main() → runAgent() → gemini.complete() → tools → your terminal</span>
+					<span>
+						dataflow · main() → runAgent() → gemini.complete() → tools → your
+						terminal
+					</span>
 				</div>
 				{nav}
 				<div className="spacer" />
@@ -105,10 +133,18 @@ export default function FlowPage({ nav }) {
 				<div className="field">
 					<span>mode</span>
 					<div className="seg">
-						<button type="button" className={mode === "print" ? "on" : ""} onClick={() => setMode("print")}>
+						<button
+							type="button"
+							className={mode === "print" ? "on" : ""}
+							onClick={() => setMode("print")}
+						>
 							--print
 						</button>
-						<button type="button" className={mode === "tui" ? "on" : ""} onClick={() => setMode("tui")}>
+						<button
+							type="button"
+							className={mode === "tui" ? "on" : ""}
+							onClick={() => setMode("tui")}
+						>
 							TUI
 						</button>
 					</div>
@@ -117,10 +153,18 @@ export default function FlowPage({ nav }) {
 				<div className="field">
 					<span>Write permission</span>
 					<div className="seg">
-						<button type="button" className={answer === "allow" ? "on" : ""} onClick={() => setAnswer("allow")}>
+						<button
+							type="button"
+							className={answer === "allow" ? "on" : ""}
+							onClick={() => setAnswer("allow")}
+						>
 							allow
 						</button>
-						<button type="button" className={answer === "deny" ? "on" : ""} onClick={() => setAnswer("deny")}>
+						<button
+							type="button"
+							className={answer === "deny" ? "on" : ""}
+							onClick={() => setAnswer("deny")}
+						>
 							deny
 						</button>
 					</div>
@@ -128,7 +172,9 @@ export default function FlowPage({ nav }) {
 
 				<div className="field">
 					<span>provider</span>
-					<code style={{ color: "var(--tool)" }}>gemini / gemini-2.5-flash</code>
+					<code style={{ color: "var(--tool)" }}>
+						gemini / gemini-2.5-flash
+					</code>
 				</div>
 			</header>
 
@@ -143,13 +189,24 @@ export default function FlowPage({ nav }) {
 					/>
 
 					<div className="controls">
-						<button type="button" onClick={() => { setPlaying(false); setIndex(0); }}>
+						<button
+							type="button"
+							onClick={() => {
+								setPlaying(false);
+								setIndex(0);
+							}}
+						>
 							⟲
 						</button>
 						<button type="button" onClick={() => go(-1)} disabled={index === 0}>
 							◀
 						</button>
-						<button type="button" className="primary" onClick={() => setPlaying((p) => !p)} disabled={atEnd}>
+						<button
+							type="button"
+							className="primary"
+							onClick={() => setPlaying((p) => !p)}
+							disabled={atEnd}
+						>
 							{playing ? "❚❚ pause" : "▶ play"}
 						</button>
 						<button type="button" onClick={() => go(1)} disabled={atEnd}>
@@ -157,7 +214,12 @@ export default function FlowPage({ nav }) {
 						</button>
 						<div className="seg">
 							{SPEEDS.map((s, i) => (
-								<button type="button" key={s.label} className={speed === i ? "on" : ""} onClick={() => setSpeed(i)}>
+								<button
+									type="button"
+									key={s.label}
+									className={speed === i ? "on" : ""}
+									onClick={() => setSpeed(i)}
+								>
 									{s.label}
 								</button>
 							))}
@@ -182,11 +244,19 @@ export default function FlowPage({ nav }) {
 						<span className="counter">{step.phase}</span>
 					</div>
 
-					<HResizer height={termHeight} setHeight={setTermHeight} fallback={300} />
+					<HResizer
+						height={termHeight}
+						setHeight={setTermHeight}
+						fallback={300}
+					/>
 
 					<div className="term-wrap" style={{ height: termHeight }}>
 						<div className="pane-head">
-							<span>{mode === "print" ? "stdout — modes/print.ts" : "terminal — Ink TUI"}</span>
+							<span>
+								{mode === "print"
+									? "stdout — modes/print.ts"
+									: "terminal — Ink TUI"}
+							</span>
 						</div>
 						<Terminal lines={world.term} mode={mode} done={atEnd} />
 					</div>
@@ -199,13 +269,25 @@ export default function FlowPage({ nav }) {
 					<div className="pane-head">
 						<span>inspector</span>
 						<div className="tabs">
-							<button type="button" className={tab === "payload" ? "on" : ""} onClick={() => setTab("payload")}>
+							<button
+								type="button"
+								className={tab === "payload" ? "on" : ""}
+								onClick={() => setTab("payload")}
+							>
 								payload
 							</button>
-							<button type="button" className={tab === "messages" ? "on" : ""} onClick={() => setTab("messages")}>
+							<button
+								type="button"
+								className={tab === "messages" ? "on" : ""}
+								onClick={() => setTab("messages")}
+							>
 								messages[{world.messages.length}]
 							</button>
-							<button type="button" className={tab === "events" ? "on" : ""} onClick={() => setTab("events")}>
+							<button
+								type="button"
+								className={tab === "events" ? "on" : ""}
+								onClick={() => setTab("events")}
+							>
 								events[{world.events.length}]
 							</button>
 						</div>
@@ -213,7 +295,9 @@ export default function FlowPage({ nav }) {
 					<div className="inspect">
 						{tab === "payload" ? <Payloads payloads={step.payloads} /> : null}
 						{tab === "messages" ? <Messages messages={world.messages} /> : null}
-						{tab === "events" ? <EventLog events={world.events} stepIndex={index} /> : null}
+						{tab === "events" ? (
+							<EventLog events={world.events} stepIndex={index} />
+						) : null}
 					</div>
 				</div>
 			</div>

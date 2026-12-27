@@ -33,13 +33,13 @@ breaks because no `tool_use` block came back.
 
 ## Controls
 
-| | |
-|---|---|
-| `space` | play / pause |
-| `←` `→` | step |
-| `Home` | back to the start |
-| drag / scroll | pan / zoom the canvas |
-| click a rail tick | jump to that step |
+|                   |                       |
+| ----------------- | --------------------- |
+| `space`           | play / pause          |
+| `←` `→`           | step                  |
+| `Home`            | back to the start     |
+| drag / scroll     | pan / zoom the canvas |
+| click a rail tick | jump to that step     |
 
 Two toggles change what you are watching:
 
@@ -100,12 +100,12 @@ at a time, with the exact payload crossing each edge.
 
 One tick at a time from the SSE frame to the pixel, in four lanes:
 
-| lane | what it is |
-|------|-----------|
-| 1 · SSE chunk | the raw object `generateContentStream()` yields |
-| 2 · StreamEvent | what `gemini.ts` adapts each chunk's parts into |
+| lane            | what it is                                        |
+| --------------- | ------------------------------------------------- |
+| 1 · SSE chunk   | the raw object `generateContentStream()` yields   |
+| 2 · StreamEvent | what `gemini.ts` adapts each chunk's parts into   |
 | 3 · loop locals | live `assistantBlocks[]` and `pendingToolCalls{}` |
-| 4 · AgentEvent | what `runAgent()` yields to whoever is rendering |
+| 4 · AgentEvent  | what `runAgent()` yields to whoever is rendering  |
 
 The transcript underneath is built **only** from lane 4, the same way the real
 UI builds it.

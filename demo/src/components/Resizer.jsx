@@ -27,7 +27,8 @@ export function Resizer({ setWidth }) {
 	// Width is measured from the right edge, so the inspector grows as you drag
 	// left regardless of where the window edge is.
 	const onMove = useCallback(
-		(e) => setWidth(Math.max(MIN, Math.min(MAX, window.innerWidth - e.clientX))),
+		(e) =>
+			setWidth(Math.max(MIN, Math.min(MAX, window.innerWidth - e.clientX))),
 		[setWidth],
 	);
 
@@ -47,6 +48,7 @@ export function Resizer({ setWidth }) {
 	}, [dragging, onMove]);
 
 	return (
+		// biome-ignore lint/a11y/noStaticElementInteractions: a mouse-only drag handle
 		<div
 			className={`gutter ${dragging ? "dragging" : ""}`}
 			onPointerDown={(e) => {
@@ -91,7 +93,10 @@ export function HResizer({ height, setHeight, fallback }) {
 	// The terminal is the last thing in the column, so its height is simply the
 	// distance from the pointer to the bottom of the window.
 	const onMove = useCallback(
-		(e) => setHeight(Math.max(H_MIN, Math.min(hMax(), window.innerHeight - e.clientY))),
+		(e) =>
+			setHeight(
+				Math.max(H_MIN, Math.min(hMax(), window.innerHeight - e.clientY)),
+			),
 		[setHeight],
 	);
 
@@ -122,6 +127,7 @@ export function HResizer({ height, setHeight, fallback }) {
 	};
 
 	return (
+		// biome-ignore lint/a11y/noStaticElementInteractions: a mouse-only drag handle
 		<div
 			className={`gutter horizontal ${dragging ? "dragging" : ""}`}
 			onPointerDown={(e) => {

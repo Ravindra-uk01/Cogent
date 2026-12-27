@@ -18,7 +18,7 @@ export const findTool = defineTool({
 	),
 	async run(input) {
 		if (!input.pattern) throw new Error("pattern is required");
-		const root = String(input.path ?? ".");
+		const root = String(input.path || ".");
 		const pattern = String(input.pattern).replace(/^(\*\*\/)+/, "");
 		const regex = globToRegex(pattern);
 		// A pattern with a slash matches the relative path, otherwise the name.

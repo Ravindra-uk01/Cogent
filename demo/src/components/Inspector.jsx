@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: these lists only grow, they never reorder
 // Right-hand panel: what this step is, the exact data it moves, and two tabs
 // onto the state the run has accumulated so far.
 
@@ -17,14 +18,21 @@ export function StepHead({ step, index, total }) {
 
 export function Payloads({ payloads }) {
 	if (payloads.length === 0) {
-		return <div className="empty">No data crosses a boundary on this step — it is a decision inside the loop.</div>;
+		return (
+			<div className="empty">
+				No data crosses a boundary on this step — it is a decision inside the
+				loop.
+			</div>
+		);
 	}
 	return (
 		<>
 			{payloads.map((p) => (
 				<div className={`card ${p.kind}`} key={p.label}>
 					<div className="card-head">
-						<span className={`kind ${p.kind}`}>{p.kind === "code" ? "source" : "data"}</span>
+						<span className={`kind ${p.kind}`}>
+							{p.kind === "code" ? "source" : "data"}
+						</span>
 						<span>{p.label}</span>
 					</div>
 					<pre>{p.text}</pre>
@@ -35,12 +43,18 @@ export function Payloads({ payloads }) {
 }
 
 export function EventLog({ events, stepIndex }) {
-	if (events.length === 0) return <div className="empty">No events yielded yet.</div>;
+	if (events.length === 0)
+		return <div className="empty">No events yielded yet.</div>;
 	return (
 		<>
 			{events.map((e, i) => (
-				<div className={`evt ${e.step === stepIndex ? "fresh" : ""}`} key={`${e.type}-${i}`}>
-					<span className={`bus ${e.bus}`}>{e.bus === "stream" ? "Stream" : "Agent"}</span>
+				<div
+					className={`evt ${e.step === stepIndex ? "fresh" : ""}`}
+					key={`${e.type}-${i}`}
+				>
+					<span className={`bus ${e.bus}`}>
+						{e.bus === "stream" ? "Stream" : "Agent"}
+					</span>
 					<span className="type">{e.type}</span>
 					<span className="detail">{e.detail}</span>
 				</div>
@@ -56,7 +70,11 @@ function short(text, max = 180) {
 
 export function Messages({ messages }) {
 	if (messages.length === 0) {
-		return <div className="empty">messages[] is still empty — nothing has been sent to the model.</div>;
+		return (
+			<div className="empty">
+				messages[] is still empty — nothing has been sent to the model.
+			</div>
+		);
 	}
 	return (
 		<>
@@ -70,14 +88,21 @@ export function Messages({ messages }) {
 					) : (
 						m.content.map((b, j) => (
 							<div className="blk" key={`${b.type}-${j}`}>
-								<div className={`blk-type ${b.type} ${b.is_error ? "err" : ""}`}>
+								<div
+									className={`blk-type ${b.type} ${b.is_error ? "err" : ""}`}
+								>
 									{b.type}
 									{b.name ? ` · ${b.name}` : ""}
 									{b.id ? ` · ${b.id.slice(0, 8)}…` : ""}
 									{b.tool_use_id ? ` · ${b.tool_use_id.slice(0, 8)}…` : ""}
 									{b.is_error ? " · is_error" : ""}
 								</div>
-								<pre>{short(b.text ?? (b.input ? JSON.stringify(b.input, null, 2) : b.content))}</pre>
+								<pre>
+									{short(
+										b.text ??
+											(b.input ? JSON.stringify(b.input, null, 2) : b.content),
+									)}
+								</pre>
 							</div>
 						))
 					)}

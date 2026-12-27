@@ -28,10 +28,18 @@ export default function App() {
 
 	const nav = (
 		<div className="seg nav">
-			<button type="button" className={page === "flow" ? "on" : ""} onClick={() => setPage("flow")}>
+			<button
+				type="button"
+				className={page === "flow" ? "on" : ""}
+				onClick={() => setPage("flow")}
+			>
 				dataflow
 			</button>
-			<button type="button" className={page === "stream" ? "on" : ""} onClick={() => setPage("stream")}>
+			<button
+				type="button"
+				className={page === "stream" ? "on" : ""}
+				onClick={() => setPage("stream")}
+			>
 				streaming
 			</button>
 		</div>

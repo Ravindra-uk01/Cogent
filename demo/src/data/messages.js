@@ -2,7 +2,8 @@
 // shape here matches src/types.ts exactly — this is the data cogent actually
 // passes around, not a simplification.
 
-export const PROMPT = "how many tools does cogent register? write the answer to TOOLS.md";
+export const PROMPT =
+	"how many tools does cogent register? write the answer to TOOLS.md";
 
 export const SESSION_ID = "9f2c1b7e-0d4a-4c85-9d3f-1a6b8e5c2d10";
 export const CREATED_AT = "2026-09-07T14:22:08.311Z";
@@ -42,18 +43,37 @@ export const M_ASSISTANT_1 = {
 	role: "assistant",
 	content: [
 		{ type: "text", text: "Checking the tool registry." },
-		{ type: "tool_use", id: READ_ID, name: "Read", input: { file_path: "src/tools/index.ts" } },
+		{
+			type: "tool_use",
+			id: READ_ID,
+			name: "Read",
+			input: { file_path: "src/tools/index.ts" },
+		},
 	],
 };
 
 export const M_RESULT_1 = {
 	role: "user",
-	content: [{ type: "tool_result", tool_use_id: READ_ID, content: READ_RESULT, is_error: false }],
+	content: [
+		{
+			type: "tool_result",
+			tool_use_id: READ_ID,
+			content: READ_RESULT,
+			is_error: false,
+		},
+	],
 };
 
 export const M_ASSISTANT_2 = {
 	role: "assistant",
-	content: [{ type: "tool_use", id: WRITE_ID, name: "Write", input: { file_path: "TOOLS.md", content: TOOLS_MD } }],
+	content: [
+		{
+			type: "tool_use",
+			id: WRITE_ID,
+			name: "Write",
+			input: { file_path: "TOOLS.md", content: TOOLS_MD },
+		},
+	],
 };
 
 export const M_RESULT_2 = {
@@ -74,13 +94,17 @@ export const M_RESULT_2_DENIED = {
 		{
 			type: "tool_result",
 			tool_use_id: WRITE_ID,
-			content: "The user denied permission to run Write. Do not retry this call; ask what they'd like instead.",
+			content:
+				"The user denied permission to run Write. Do not retry this call; ask what they'd like instead.",
 			is_error: true,
 		},
 	],
 };
 
-export const M_ASSISTANT_3 = { role: "assistant", content: [{ type: "text", text: ANSWER }] };
+export const M_ASSISTANT_3 = {
+	role: "assistant",
+	content: [{ type: "text", text: ANSWER }],
+};
 
 export const M_ASSISTANT_3_DENIED = {
 	role: "assistant",

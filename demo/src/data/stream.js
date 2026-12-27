@@ -5,7 +5,6 @@
 // derived exactly the way cogent derives them.
 
 import {
-	ANSWER,
 	M_ASSISTANT_1,
 	M_ASSISTANT_2,
 	M_ASSISTANT_3,
@@ -20,7 +19,8 @@ import {
 	WRITE_ID,
 } from "./messages.js";
 
-const DENY_MESSAGE = "The user denied permission to run Write. Do not retry this call; ask what they'd like instead.";
+const DENY_MESSAGE =
+	"The user denied permission to run Write. Do not retry this call; ask what they'd like instead.";
 const WRITE_OK = "File written: /home/you/cogent/TOOLS.md";
 
 // ---------------------------------------------------------------------------
@@ -37,7 +37,11 @@ function chunk(parts, usage) {
 			},
 		],
 	};
-	if (usage) raw.usageMetadata = { ...usage, totalTokenCount: usage.promptTokenCount + usage.candidatesTokenCount };
+	if (usage)
+		raw.usageMetadata = {
+			...usage,
+			totalTokenCount: usage.promptTokenCount + usage.candidatesTokenCount,
+		};
 	return raw;
 }
 
@@ -52,7 +56,11 @@ function adapt(parts, ids) {
 		if (part.functionCall) {
 			const id = ids[n++];
 			out.push({ type: "tool_use_start", id, name: part.functionCall.name });
-			out.push({ type: "tool_use_input_delta", id, delta: JSON.stringify(part.functionCall.args ?? {}) });
+			out.push({
+				type: "tool_use_input_delta",
+				id,
+				delta: JSON.stringify(part.functionCall.args ?? {}),
+			});
 			out.push({ type: "tool_use_end", id });
 		}
 	}
@@ -99,12 +107,21 @@ export function loopStep(s, event) {
 	if (event.type === "tool_use_end") {
 		const tc = s.pending[event.id];
 		const parsedInput = JSON.parse(tc.inputJson || "{}");
-		s.blocks.push({ type: "tool_use", id: event.id, name: tc.name, input: parsedInput });
+		s.blocks.push({
+			type: "tool_use",
+			id: event.id,
+			name: tc.name,
+			input: parsedInput,
+		});
 		delete s.pending[event.id]; // the loop keeps it; we drop it so the panel reads as "assembled"
 	}
 
 	if (event.type === "message_end") {
-		yielded.push({ type: "turn_end", stop_reason: event.stop_reason, usage: event.usage });
+		yielded.push({
+			type: "turn_end",
+			stop_reason: event.stop_reason,
+			usage: event.usage,
+		});
 	}
 
 	return yielded;
@@ -201,14 +218,25 @@ yield { type: "agent_start" };`,
 			code: ADAPT_CODE,
 		}),
 		chunkTick(1, [{ text: "tool registry." }], {
-			note: "Second text_delta. `last?.type === \"text\"` is true now, so this concatenates onto the existing block instead of pushing a new one.",
+			note: 'Second text_delta. `last?.type === "text"` is true now, so this concatenates onto the existing block instead of pushing a new one.',
 		}),
-		chunkTick(1, [{ functionCall: { name: "Read", args: { file_path: "src/tools/index.ts" } } }], {
-			ids: [READ_ID],
-			title: "chunk carries a functionCall",
-			note: "Gemini sends the whole args object in one chunk and gives it no id — so the adapter mints a uuid and fires start / input / end back-to-back. The loop still assembles it through pendingToolCalls, because Anthropic streams the same call as dozens of fragments.",
-			code: ADAPT_CODE,
-		}),
+		chunkTick(
+			1,
+			[
+				{
+					functionCall: {
+						name: "Read",
+						args: { file_path: "src/tools/index.ts" },
+					},
+				},
+			],
+			{
+				ids: [READ_ID],
+				title: "chunk carries a functionCall",
+				note: "Gemini sends the whole args object in one chunk and gives it no id — so the adapter mints a uuid and fires start / input / end back-to-back. The loop still assembles it through pendingToolCalls, because Anthropic streams the same call as dozens of fragments.",
+				code: ADAPT_CODE,
+			},
+		),
 		chunkTick(1, [], {
 			usage: { promptTokenCount: 3812, candidatesTokenCount: 34 },
 			title: "final chunk — usageMetadata",
@@ -236,7 +264,7 @@ newMessages.push(assistantMessage);`,
 			lane: "loop",
 			title: "hasToolCalls → true",
 			file: "src/agent/loop.ts:90",
-			note: "stop_reason said \"end_turn\", but a tool_use block is sitting in assistantBlocks — so the loop keeps going. This is the check that makes Gemini behave like the other providers.",
+			note: 'stop_reason said "end_turn", but a tool_use block is sitting in assistantBlocks — so the loop keeps going. This is the check that makes Gemini behave like the other providers.',
 			code: `const hasToolCalls = assistantBlocks.some((b) => b.type === "tool_use");
 if (!hasToolCalls) break;`,
 		},
@@ -246,7 +274,14 @@ if (!hasToolCalls) break;`,
 			title: "yield tool_start",
 			file: "src/agent/loop.ts:98",
 			note: "The UI draws the tool card before the tool runs, so a slow Read shows up as pending rather than as nothing.",
-			agent: [{ type: "tool_start", id: READ_ID, name: "Read", input: { file_path: "src/tools/index.ts" } }],
+			agent: [
+				{
+					type: "tool_start",
+					id: READ_ID,
+					name: "Read",
+					input: { file_path: "src/tools/index.ts" },
+				},
+			],
 		},
 		{
 			turn: 1,
@@ -266,7 +301,15 @@ return tool.execute(toolCall.input)`,
 			title: "yield tool_end",
 			file: "src/agent/loop.ts:105",
 			note: "29 numbered lines come back from the file. The same string goes to the UI as an event and into messages[] as a tool_result block.",
-			agent: [{ type: "tool_end", id: READ_ID, name: "Read", result: READ_RESULT, isError: false }],
+			agent: [
+				{
+					type: "tool_end",
+					id: READ_ID,
+					name: "Read",
+					result: READ_RESULT,
+					isError: false,
+				},
+			],
 			push: M_RESULT_1,
 		},
 
@@ -278,7 +321,14 @@ return tool.execute(toolCall.input)`,
 		),
 		chunkTick(
 			2,
-			[{ functionCall: { name: "Write", args: { file_path: "TOOLS.md", content: TOOLS_MD } } }],
+			[
+				{
+					functionCall: {
+						name: "Write",
+						args: { file_path: "TOOLS.md", content: TOOLS_MD },
+					},
+				},
+			],
 			{
 				ids: [WRITE_ID],
 				title: "chunk is a functionCall only",
@@ -291,7 +341,11 @@ return tool.execute(toolCall.input)`,
 			title: "final chunk — usageMetadata",
 			note: "promptTokenCount jumped ~860 tokens: that is the Read result now riding along in every request.",
 		}),
-		messageEnd(2, { input_tokens: 4671, output_tokens: 61 }, "Same terminator as turn 1 — end_turn, despite a pending tool call."),
+		messageEnd(
+			2,
+			{ input_tokens: 4671, output_tokens: 61 },
+			"Same terminator as turn 1 — end_turn, despite a pending tool call.",
+		),
 		{
 			turn: 2,
 			lane: "loop",
@@ -305,7 +359,14 @@ return tool.execute(toolCall.input)`,
 			lane: "agent",
 			title: "yield tool_start",
 			file: "src/agent/loop.ts:98",
-			agent: [{ type: "tool_start", id: WRITE_ID, name: "Write", input: { file_path: "TOOLS.md", content: TOOLS_MD } }],
+			agent: [
+				{
+					type: "tool_start",
+					id: WRITE_ID,
+					name: "Write",
+					input: { file_path: "TOOLS.md", content: TOOLS_MD },
+				},
+			],
 			note: "Write is not readOnly, so this is the last event the UI gets before the loop suspends.",
 		},
 		{
@@ -324,7 +385,16 @@ if (decision.behavior === "deny") {
 				: `const decision = await options.canUseTool("Write", input);
 // behavior === "allow" → fall through
 return tool.execute(toolCall.input)`,
-			agent: denied ? [{ type: "tool_denied", id: WRITE_ID, name: "Write", reason: DENY_MESSAGE }] : [],
+			agent: denied
+				? [
+						{
+							type: "tool_denied",
+							id: WRITE_ID,
+							name: "Write",
+							reason: DENY_MESSAGE,
+						},
+					]
+				: [],
 		},
 		{
 			turn: 2,
@@ -336,33 +406,65 @@ return tool.execute(toolCall.input)`,
 				: "writeTool.execute() resolved. The result becomes a tool_result block in a fresh user message.",
 			agent: [
 				denied
-					? { type: "tool_end", id: WRITE_ID, name: "Write", result: DENY_MESSAGE, isError: true }
-					: { type: "tool_end", id: WRITE_ID, name: "Write", result: WRITE_OK, isError: false },
+					? {
+							type: "tool_end",
+							id: WRITE_ID,
+							name: "Write",
+							result: DENY_MESSAGE,
+							isError: true,
+						}
+					: {
+							type: "tool_end",
+							id: WRITE_ID,
+							name: "Write",
+							result: WRITE_OK,
+							isError: false,
+						},
 			],
 			push: denied ? M_RESULT_2_DENIED : M_RESULT_2,
 		},
 
 		// ---- turn 3 -------------------------------------------------------
-		turnOpen(3, "Sixth request of the run. The model has the tool output and can finally answer.", [
-			M_USER,
-			M_ASSISTANT_1,
-			M_RESULT_1,
-			M_ASSISTANT_2,
-			denied ? M_RESULT_2_DENIED : M_RESULT_2,
-		]),
+		turnOpen(
+			3,
+			"Sixth request of the run. The model has the tool output and can finally answer.",
+			[
+				M_USER,
+				M_ASSISTANT_1,
+				M_RESULT_1,
+				M_ASSISTANT_2,
+				denied ? M_RESULT_2_DENIED : M_RESULT_2,
+			],
+		),
 		...(denied
 			? [
 					chunkTick(3, [{ text: "**15 tools** — 7 core plus 8 git tools. " }], {
 						note: "The is_error tool_result steered the answer: it reports the count and offers an alternative rather than retrying Write.",
 					}),
-					chunkTick(3, [{ text: "I did not write `TOOLS.md`; tell me where you'd like it instead." }]),
+					chunkTick(3, [
+						{
+							text: "I did not write `TOOLS.md`; tell me where you'd like it instead.",
+						},
+					]),
 				]
 			: [
-					chunkTick(3, [{ text: "**15 tools.** Seven core file/shell tools — " }], {
-						note: "Prose only this turn. Each delta lands in the same text block and the UI paints it as it arrives.",
-					}),
-					chunkTick(3, [{ text: "`Read`, `Write`, `Edit`, `Bash`, `Grep`, `Find`, `Ls` — plus the eight in `GIT_TOOLS`, " }]),
-					chunkTick(3, [{ text: "all spread into `ALL_TOOLS` in `src/tools/index.ts`. Written to `TOOLS.md`." }]),
+					chunkTick(
+						3,
+						[{ text: "**15 tools.** Seven core file/shell tools — " }],
+						{
+							note: "Prose only this turn. Each delta lands in the same text block and the UI paints it as it arrives.",
+						},
+					),
+					chunkTick(3, [
+						{
+							text: "`Read`, `Write`, `Edit`, `Bash`, `Grep`, `Find`, `Ls` — plus the eight in `GIT_TOOLS`, ",
+						},
+					]),
+					chunkTick(3, [
+						{
+							text: "all spread into `ALL_TOOLS` in `src/tools/index.ts`. Written to `TOOLS.md`.",
+						},
+					]),
 				]),
 		chunkTick(3, [], {
 			usage: denied
@@ -372,7 +474,9 @@ return tool.execute(toolCall.input)`,
 		}),
 		messageEnd(
 			3,
-			denied ? { input_tokens: 4784, output_tokens: 39 } : { input_tokens: 4762, output_tokens: 72 },
+			denied
+				? { input_tokens: 4784, output_tokens: 39 }
+				: { input_tokens: 4762, output_tokens: 72 },
 			"Third and last turn_end. Same event as before — what changes is what the loop finds in assistantBlocks afterwards.",
 		),
 		{
@@ -392,7 +496,13 @@ if (!hasToolCalls) break;`,
 			file: "src/agent/loop.ts:121",
 			note: "The final event carries both arrays: `messages` is the full history the loop ended with, `newMessages` is only what this run produced — which is what gets appended to .cogent/sessions/<id>.jsonl.",
 			code: `yield { type: "agent_end", messages, newMessages };`,
-			agent: [{ type: "agent_end", messages: "Message[7]", newMessages: "Message[6]" }],
+			agent: [
+				{
+					type: "agent_end",
+					messages: "Message[7]",
+					newMessages: "Message[6]",
+				},
+			],
 			done: true,
 		},
 	];
@@ -409,7 +519,14 @@ function pushTranscript(t, ev) {
 		else t.push({ kind: "text", text: ev.delta });
 		return;
 	}
-	if (ev.type === "tool_start") t.push({ kind: "tool", id: ev.id, name: ev.name, input: ev.input, state: "running" });
+	if (ev.type === "tool_start")
+		t.push({
+			kind: "tool",
+			id: ev.id,
+			name: ev.name,
+			input: ev.input,
+			state: "running",
+		});
 	if (ev.type === "tool_denied") {
 		const row = t.find((r) => r.id === ev.id);
 		if (row) row.state = "denied";
@@ -450,7 +567,13 @@ export function foldTo(ticks, index) {
 		}
 		if (t.snapshot) s.messages = [...t.snapshot];
 
-		if (t.chunk) s.chunks.push({ raw: t.chunk, tick: i, turn: t.turn, n: s.chunks.length + 1 });
+		if (t.chunk)
+			s.chunks.push({
+				raw: t.chunk,
+				tick: i,
+				turn: t.turn,
+				n: s.chunks.length + 1,
+			});
 
 		for (const ev of t.stream ?? []) {
 			s.stream.push({ ...ev, tick: i, turn: t.turn });

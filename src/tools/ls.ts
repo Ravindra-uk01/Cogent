@@ -7,7 +7,7 @@ export const lsTool = defineTool({
 	readOnly: true,
 	inputSchema: schema({ path: str("Directory to list (default: current)") }),
 	async run(input) {
-		const entries = await readdir(String(input.path ?? "."), {
+		const entries = await readdir(String(input.path || "."), {
 			withFileTypes: true,
 		});
 		const names = entries

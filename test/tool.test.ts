@@ -47,3 +47,13 @@ test("bash and errors", async () => {
 		true,
 	);
 });
+
+test("an empty path means the current folder", async () => {
+	for (const [name, input] of [
+		["Ls", { path: "" }],
+		["Find", { pattern: "package.json", path: "" }],
+		["Grep", { pattern: "cogent", path: "", glob: "package.json" }],
+	] as const) {
+		expect((await run(name, input)).isError).toBe(false);
+	}
+});

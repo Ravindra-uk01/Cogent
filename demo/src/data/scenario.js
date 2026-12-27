@@ -39,7 +39,8 @@ export const STEPS = [
 		phase: "startup",
 		title: "the command",
 		note: {
-			print: "Print mode: the prompt rides in on argv and the process exits when the answer is done.",
+			print:
+				"Print mode: the prompt rides in on argv and the process exits when the answer is done.",
 			tui: "No message argument, stdout is a TTY — main() ends up in the Ink TUI and waits for you to type.",
 		},
 		file: "src/index.ts:4",
@@ -47,15 +48,27 @@ export const STEPS = [
 		edge: "argv->main",
 		payloads: {
 			print: [
-				d("process.argv.slice(2)", `["-p", "how many tools does cogent register? write the answer to TOOLS.md"]`),
-				code("src/index.ts", `main(process.argv.slice(2)).catch((err) => {\n\tconsole.error("Fatal error:", …);\n\tprocess.exit(1);\n});`),
+				d(
+					"process.argv.slice(2)",
+					`["-p", "how many tools does cogent register? write the answer to TOOLS.md"]`,
+				),
+				code(
+					"src/index.ts",
+					`main(process.argv.slice(2)).catch((err) => {\n\tconsole.error("Fatal error:", …);\n\tprocess.exit(1);\n});`,
+				),
 			],
 			tui: [
 				d("process.argv.slice(2)", `[]`),
-				code("src/index.ts", `main(process.argv.slice(2)).catch((err) => {\n\tconsole.error("Fatal error:", …);\n\tprocess.exit(1);\n});`),
+				code(
+					"src/index.ts",
+					`main(process.argv.slice(2)).catch((err) => {\n\tconsole.error("Fatal error:", …);\n\tprocess.exit(1);\n});`,
+				),
 			],
 		},
-		term: { print: [{ tone: "cmd", text: `$ cogent -p "${PROMPT}"` }], tui: [{ tone: "cmd", text: "$ cogent" }] },
+		term: {
+			print: [{ tone: "cmd", text: `$ cogent -p "${PROMPT}"` }],
+			tui: [{ tone: "cmd", text: "$ cogent" }],
+		},
 	},
 	{
 		id: "parseArgs",
@@ -90,8 +103,14 @@ export const STEPS = [
 		edge: "main->loadSettings",
 		payloads: [
 			d("global ~/.cogent/settings.json", `{}`),
-			d(".cogent/settings.json", `{\n  "systemPromptExtra": "Prefer functional style. Keep diffs small."\n}`),
-			d("merged Settings", `{\n  systemPromptExtra: "Prefer functional style. Keep diffs small."\n}`),
+			d(
+				".cogent/settings.json",
+				`{\n  "systemPromptExtra": "Prefer functional style. Keep diffs small."\n}`,
+			),
+			d(
+				"merged Settings",
+				`{\n  systemPromptExtra: "Prefer functional style. Keep diffs small."\n}`,
+			),
 		],
 	},
 	{
@@ -106,8 +125,14 @@ export const STEPS = [
 				"src/main.ts",
 				`const providerName =\n\targs.provider ?? resumed?.provider ?? settings.provider\n\t?? process.env.COGENT_PROVIDER ?? "gemini";\nconst model =\n\targs.model ?? resumed?.model ?? settings.model\n\t?? process.env.COGENT_MODEL ?? getDefaultModel(providerName);`,
 			),
-			d("resolved", `providerName = "gemini"\nmodel        = "gemini-2.5-flash"   // DEFAULT_MODELS.gemini`),
-			d("ModelInfo (providers/index.ts)", `{\n  id: "gemini-2.5-flash",\n  name: "Gemini 2.5 Flash",\n  provider: "gemini",\n  contextWindow: 1048576,\n  maxOutputTokens: 65536\n}`),
+			d(
+				"resolved",
+				`providerName = "gemini"\nmodel        = "gemini-2.5-flash"   // DEFAULT_MODELS.gemini`,
+			),
+			d(
+				"ModelInfo (providers/index.ts)",
+				`{\n  id: "gemini-2.5-flash",\n  name: "Gemini 2.5 Flash",\n  provider: "gemini",\n  contextWindow: 1048576,\n  maxOutputTokens: 65536\n}`,
+			),
 		],
 	},
 	{
@@ -115,13 +140,19 @@ export const STEPS = [
 		phase: "startup",
 		title: "the opening message",
 		note: {
-			print: "The positional arg becomes the first user turn. If stdin were a pipe instead, readStdin() would supply it.",
+			print:
+				"The positional arg becomes the first user turn. If stdin were a pipe instead, readStdin() would supply it.",
 			tui: "Nothing on argv and stdin is a TTY, so messages starts empty — the first user turn arrives from the input box.",
 		},
 		file: "src/main.ts:59",
 		nodes: ["main"],
 		payloads: {
-			print: [d("messages: Message[]", `[\n  { role: "user", content: "${PROMPT}" }\n]`)],
+			print: [
+				d(
+					"messages: Message[]",
+					`[\n  { role: "user", content: "${PROMPT}" }\n]`,
+				),
+			],
 			tui: [d("messages: Message[]", `[]`)],
 		},
 		messages: { print: [M_USER], tui: [] },
@@ -150,8 +181,14 @@ export const STEPS = [
 		nodes: ["main", "sessionCreate", "sessionStore"],
 		edge: "sessionCreate->sessionStore",
 		payloads: [
-			d("Session", `{\n  id: "${SESSION_ID}",\n  created_at: "${CREATED_AT}",\n  model: "gemini-2.5-flash",\n  provider: "gemini",\n  messages: []\n}`),
-			d(".cogent/sessions/9f2c1b7e….jsonl", `{"type":"session_info","id":"${SESSION_ID}","created_at":"${CREATED_AT}","model":"gemini-2.5-flash","provider":"gemini"}`),
+			d(
+				"Session",
+				`{\n  id: "${SESSION_ID}",\n  created_at: "${CREATED_AT}",\n  model: "gemini-2.5-flash",\n  provider: "gemini",\n  messages: []\n}`,
+			),
+			d(
+				".cogent/sessions/9f2c1b7e….jsonl",
+				`{"type":"session_info","id":"${SESSION_ID}","created_at":"${CREATED_AT}","model":"gemini-2.5-flash","provider":"gemini"}`,
+			),
 		],
 	},
 	{
@@ -162,7 +199,8 @@ export const STEPS = [
 			tui: "branch → runTui() → <App/>",
 		},
 		note: {
-			print: "`if (args.print || opening)` — note that a positional message alone is enough. Nobody is there to answer a prompt, so canUseTool is allowAll: tools run unattended.",
+			print:
+				"`if (args.print || opening)` — note that a positional message alone is enough. Nobody is there to answer a prompt, so canUseTool is allowAll: tools run unattended.",
 			tui: "stdout is a TTY and no message was given, so main() dynamically imports the Ink UI. The App owns messages in a ref and answers the permission gate from a dialog.",
 		},
 		file: { print: "src/main.ts:78", tui: "src/main.ts:107" },
@@ -194,7 +232,10 @@ export const STEPS = [
 		edge: "mode->sessionStore",
 		payloads: [
 			d("userMessage", `{ role: "user", content: "${PROMPT}" }`),
-			code("src/tui/App.tsx", `messages.current.push(userMessage);\nawait saveMessage(props.sessionId, userMessage);\nsetBusy(true);`),
+			code(
+				"src/tui/App.tsx",
+				`messages.current.push(userMessage);\nawait saveMessage(props.sessionId, userMessage);\nsetBusy(true);`,
+			),
 		],
 		messages: [M_USER],
 		term: { tui: [{ tone: "user", text: `› ${PROMPT}` }] },
@@ -224,8 +265,14 @@ export const STEPS = [
 		nodes: ["runAgent", "createProvider", "gemini"],
 		edge: "runAgent->createProvider",
 		payloads: [
-			d("getApiKey('gemini')", `API_KEY_ENV.gemini === "GEMINI_API_KEY"\nprocess.env.GEMINI_API_KEY → "AIza…9pQ"`),
-			d("Provider", `{ name: "gemini", complete: AsyncGenerator<StreamEvent> }`),
+			d(
+				"getApiKey('gemini')",
+				`API_KEY_ENV.gemini === "GEMINI_API_KEY"\nprocess.env.GEMINI_API_KEY → "AIza…9pQ"`,
+			),
+			d(
+				"Provider",
+				`{ name: "gemini", complete: AsyncGenerator<StreamEvent> }`,
+			),
 		],
 	},
 	{
@@ -281,7 +328,10 @@ export const STEPS = [
 		file: "src/providers/gemini.ts:19",
 		nodes: ["gemini"],
 		payloads: [
-			d("contents", `[\n  { role: "user", parts: [ { text: "how many tools does cogent register? …" } ] }\n]`),
+			d(
+				"contents",
+				`[\n  { role: "user", parts: [ { text: "how many tools does cogent register? …" } ] }\n]`,
+			),
 			d(
 				"config",
 				`{\n  systemInstruction: "You are cogent, …",\n  tools: [ { functionDeclarations: [ …15… ] } ],\n  maxOutputTokens: 8192,\n  temperature: undefined\n}`,
@@ -297,7 +347,10 @@ export const STEPS = [
 		nodes: ["gemini", "api"],
 		edge: "gemini->api",
 		payloads: [
-			d("request", `POST /v1beta/models/gemini-2.5-flash:streamGenerateContent\nalt=sse   ·   x-goog-api-key: AIza…9pQ\n\n1 content · 15 functionDeclarations · maxOutputTokens 8192`),
+			d(
+				"request",
+				`POST /v1beta/models/gemini-2.5-flash:streamGenerateContent\nalt=sse   ·   x-goog-api-key: AIza…9pQ\n\n1 content · 15 functionDeclarations · maxOutputTokens 8192`,
+			),
 		],
 	},
 	{
@@ -309,12 +362,26 @@ export const STEPS = [
 		nodes: ["api", "streamBus", "assembler"],
 		edge: "api->streamBus",
 		payloads: [
-			d("raw chunk", `{\n  candidates: [ { content: { role: "model",\n      parts: [ { text: "Checking the tool registry." } ] } } ]\n}`),
-			d("StreamEvent", `{ type: "text_delta", delta: "Checking the tool registry." }`),
+			d(
+				"raw chunk",
+				`{\n  candidates: [ { content: { role: "model",\n      parts: [ { text: "Checking the tool registry." } ] } } ]\n}`,
+			),
+			d(
+				"StreamEvent",
+				`{ type: "text_delta", delta: "Checking the tool registry." }`,
+			),
 		],
 		events: [
-			{ bus: "stream", type: "text_delta", detail: '"Checking the tool registry."' },
-			{ bus: "agent", type: "text_delta", detail: '"Checking the tool registry."' },
+			{
+				bus: "stream",
+				type: "text_delta",
+				detail: '"Checking the tool registry."',
+			},
+			{
+				bus: "agent",
+				type: "text_delta",
+				detail: '"Checking the tool registry."',
+			},
 		],
 		term: {
 			print: [{ tone: "assistant", text: "Checking the tool registry." }],
@@ -330,17 +397,35 @@ export const STEPS = [
 		nodes: ["api", "streamBus", "assembler"],
 		edge: "streamBus->assembler",
 		payloads: [
-			d("raw chunk", `{ parts: [ { functionCall: {\n    name: "Read",\n    args: { file_path: "src/tools/index.ts" }\n} } ] }`),
+			d(
+				"raw chunk",
+				`{ parts: [ { functionCall: {\n    name: "Read",\n    args: { file_path: "src/tools/index.ts" }\n} } ] }`,
+			),
 			code(
 				"src/providers/gemini.ts",
 				`const id = crypto.randomUUID();\nyield { type: "tool_use_start", id, name: part.functionCall.name };\nyield { type: "tool_use_input_delta", id,\n\tdelta: JSON.stringify(part.functionCall.args ?? {}) };\nyield { type: "tool_use_end", id };`,
 			),
-			d("pendingToolCalls (in the loop)", `{\n  "${READ_ID}": {\n    name: "Read",\n    inputJson: '{"file_path":"src/tools/index.ts"}'\n  }\n}`),
+			d(
+				"pendingToolCalls (in the loop)",
+				`{\n  "${READ_ID}": {\n    name: "Read",\n    inputJson: '{"file_path":"src/tools/index.ts"}'\n  }\n}`,
+			),
 		],
 		events: [
-			{ bus: "stream", type: "tool_use_start", detail: `id ${READ_ID.slice(0, 8)}… · Read` },
-			{ bus: "stream", type: "tool_use_input_delta", detail: `{"file_path":"src/tools/index.ts"}` },
-			{ bus: "stream", type: "tool_use_end", detail: `id ${READ_ID.slice(0, 8)}…` },
+			{
+				bus: "stream",
+				type: "tool_use_start",
+				detail: `id ${READ_ID.slice(0, 8)}… · Read`,
+			},
+			{
+				bus: "stream",
+				type: "tool_use_input_delta",
+				detail: `{"file_path":"src/tools/index.ts"}`,
+			},
+			{
+				bus: "stream",
+				type: "tool_use_end",
+				detail: `id ${READ_ID.slice(0, 8)}…`,
+			},
 		],
 	},
 	{
@@ -352,15 +437,28 @@ export const STEPS = [
 		nodes: ["streamBus", "runAgent"],
 		edge: "assembler->runAgent",
 		payloads: [
-			d("StreamEvent", `{\n  type: "message_end",\n  stop_reason: "end_turn",          // gemini always\n  usage: { input_tokens: 2214, output_tokens: 38 }\n}`),
-			d("assistantBlocks", `[\n  { type: "text", text: "Checking the tool registry." },\n  { type: "tool_use", id: "${READ_ID.slice(0, 8)}…",\n    name: "Read", input: { file_path: "src/tools/index.ts" } }\n]`),
+			d(
+				"StreamEvent",
+				`{\n  type: "message_end",\n  stop_reason: "end_turn",          // gemini always\n  usage: { input_tokens: 2214, output_tokens: 38 }\n}`,
+			),
+			d(
+				"assistantBlocks",
+				`[\n  { type: "text", text: "Checking the tool registry." },\n  { type: "tool_use", id: "${READ_ID.slice(0, 8)}…",\n    name: "Read", input: { file_path: "src/tools/index.ts" } }\n]`,
+			),
 		],
 		events: [
-			{ bus: "stream", type: "message_end", detail: "end_turn · in=2214 out=38" },
+			{
+				bus: "stream",
+				type: "message_end",
+				detail: "end_turn · in=2214 out=38",
+			},
 			{ bus: "agent", type: "turn_end", detail: "end_turn · in=2214 out=38" },
 		],
 		messages: { print: [M_USER, M_ASSISTANT_1], tui: [M_USER, M_ASSISTANT_1] },
-		term: { print: [{ tone: "dim", text: "[tokens: in=2214 out=38]" }], tui: [] },
+		term: {
+			print: [{ tone: "dim", text: "[tokens: in=2214 out=38]" }],
+			tui: [],
+		},
 	},
 	{
 		id: "has-tools",
@@ -375,9 +473,18 @@ export const STEPS = [
 				"src/agent/loop.ts",
 				`// Gemini reports "end_turn" even when it calls tools, so decide based\n// on the blocks we actually received rather than on the stop reason.\nconst hasToolCalls = assistantBlocks.some((b) => b.type === "tool_use");\nif (!hasToolCalls) break;`,
 			),
-			d("getTool('Read')", `{\n  name: "Read",\n  readOnly: true,      // ← skips the permission gate\n  inputSchema: { … },\n  execute: async (input) => ToolResult\n}`),
+			d(
+				"getTool('Read')",
+				`{\n  name: "Read",\n  readOnly: true,      // ← skips the permission gate\n  inputSchema: { … },\n  execute: async (input) => ToolResult\n}`,
+			),
 		],
-		events: [{ bus: "agent", type: "tool_start", detail: `Read {"file_path":"src/tools/index.ts"}` }],
+		events: [
+			{
+				bus: "agent",
+				type: "tool_start",
+				detail: `Read {"file_path":"src/tools/index.ts"}`,
+			},
+		],
 		term: {
 			print: [
 				{ tone: "tool", text: "[Tool: Read]" },
@@ -411,15 +518,35 @@ export const STEPS = [
 		edge: "permissions->toolExec",
 		payloads: [
 			d("input", `{ file_path: "src/tools/index.ts" }`),
-			d("ToolResult", `{\n  isError: false,\n  output:\n${READ_RESULT.split("\n").slice(0, 6).map((l) => `    ${l}`).join("\n")}\n    …\n}`),
+			d(
+				"ToolResult",
+				`{\n  isError: false,\n  output:\n${READ_RESULT.split("\n")
+					.slice(0, 6)
+					.map((l) => `    ${l}`)
+					.join("\n")}\n    …\n}`,
+			),
 		],
-		events: [{ bus: "agent", type: "tool_end", detail: "Read · 29 lines · isError=false" }],
+		events: [
+			{
+				bus: "agent",
+				type: "tool_end",
+				detail: "Read · 29 lines · isError=false",
+			},
+		],
 		term: {
 			print: [
 				{ tone: "ok", text: "[Result: Read]" },
-				{ tone: "dim", text: READ_RESULT.split("\n").slice(0, 4).join("\n") + "\n…" },
+				{
+					tone: "dim",
+					text: `${READ_RESULT.split("\n").slice(0, 4).join("\n")}\n…`,
+				},
 			],
-			tui: [{ tone: "result", text: '  ✓ import type { ToolDefinition } from "../providers/types.js";  +14 lines' }],
+			tui: [
+				{
+					tone: "result",
+					text: '  ✓ import type { ToolDefinition } from "../providers/types.js";  +14 lines',
+				},
+			],
 		},
 	},
 	{
@@ -466,13 +593,32 @@ export const STEPS = [
 				"raw chunk",
 				`{ parts: [ { functionCall: {\n    name: "Write",\n    args: {\n      file_path: "TOOLS.md",\n      content: "cogent registers 15 tools.\\n\\nCore (7): …"\n    }\n} } ] }`,
 			),
-			d("StreamEvent × 3", `tool_use_start      id ${WRITE_ID.slice(0, 8)}… · Write\ntool_use_input_delta {"file_path":"TOOLS.md","content":"cogent registers 15 …"}\ntool_use_end        id ${WRITE_ID.slice(0, 8)}…`),
+			d(
+				"StreamEvent × 3",
+				`tool_use_start      id ${WRITE_ID.slice(0, 8)}… · Write\ntool_use_input_delta {"file_path":"TOOLS.md","content":"cogent registers 15 …"}\ntool_use_end        id ${WRITE_ID.slice(0, 8)}…`,
+			),
 		],
 		events: [
-			{ bus: "stream", type: "tool_use_start", detail: `id ${WRITE_ID.slice(0, 8)}… · Write` },
-			{ bus: "stream", type: "tool_use_input_delta", detail: `{"file_path":"TOOLS.md","content":"…"}` },
-			{ bus: "stream", type: "tool_use_end", detail: `id ${WRITE_ID.slice(0, 8)}…` },
-			{ bus: "stream", type: "message_end", detail: "end_turn · in=2890 out=126" },
+			{
+				bus: "stream",
+				type: "tool_use_start",
+				detail: `id ${WRITE_ID.slice(0, 8)}… · Write`,
+			},
+			{
+				bus: "stream",
+				type: "tool_use_input_delta",
+				detail: `{"file_path":"TOOLS.md","content":"…"}`,
+			},
+			{
+				bus: "stream",
+				type: "tool_use_end",
+				detail: `id ${WRITE_ID.slice(0, 8)}…`,
+			},
+			{
+				bus: "stream",
+				type: "message_end",
+				detail: "end_turn · in=2890 out=126",
+			},
 			{ bus: "agent", type: "turn_end", detail: "end_turn · in=2890 out=126" },
 			{ bus: "agent", type: "tool_start", detail: "Write TOOLS.md" },
 		],
@@ -481,7 +627,10 @@ export const STEPS = [
 			print: [
 				{ tone: "dim", text: "[tokens: in=2890 out=126]" },
 				{ tone: "tool", text: "[Tool: Write]" },
-				{ tone: "dim", text: '{\n  "file_path": "TOOLS.md",\n  "content": "cogent registers 15 tools.\\n\\nCore (7): …"\n}' },
+				{
+					tone: "dim",
+					text: '{\n  "file_path": "TOOLS.md",\n  "content": "cogent registers 15 tools.\\n\\nCore (7): …"\n}',
+				},
 			],
 			tui: [],
 		},
@@ -494,38 +643,92 @@ export const STEPS = [
 			tui: "permission gate — the dialog blocks the loop",
 		},
 		note: {
-			print: "Write is not readOnly, so the gate runs — but print mode passed allowAll, because there is nobody at the keyboard to answer. This is the whole reason -p and the REPL differ.",
+			print:
+				"Write is not readOnly, so the gate runs — but print mode passed allowAll, because there is nobody at the keyboard to answer. This is the whole reason -p and the REPL differ.",
 			tui: "canUseTool parks a promise, the App renders PermissionDialog, and the agent loop is suspended mid-await until a keypress resolves it. Choosing 'always' adds Write to alwaysAllowed for the session.",
 		},
 		file: { print: "src/permissions/types.ts:11", tui: "src/tui/App.tsx:74" },
 		nodes: ["toolRegistry", "permissions"],
 		edge: "toolRegistry->permissions",
 		payloads: {
-			print: [code("src/permissions/types.ts", `export const allowAll: CanUseTool = async () => ({ behavior: "allow" });`)],
+			print: [
+				code(
+					"src/permissions/types.ts",
+					`export const allowAll: CanUseTool = async () => ({ behavior: "allow" });`,
+				),
+			],
 			tui: [
-				d("PendingPermission", `{\n  name: "Write",\n  summary: "TOOLS.md",        // describeTool(name, input)\n  resolve: (choice) => void   // ← the loop is awaiting this\n}`),
-				d("PermissionDecision", `{ behavior: "allow" }   // or\n{ behavior: "deny", message: "The user denied permission to run Write. …" }`),
+				d(
+					"PendingPermission",
+					`{\n  name: "Write",\n  summary: "TOOLS.md",        // describeTool(name, input)\n  resolve: (choice) => void   // ← the loop is awaiting this\n}`,
+				),
+				d(
+					"PermissionDecision",
+					`{ behavior: "allow" }   // or\n{ behavior: "deny", message: "The user denied permission to run Write. …" }`,
+				),
 			],
 		},
 		term: {
 			tui: {
 				allow: [
-					{ tone: "dialog", text: "╭─────────────────────────────────────────────╮" },
-					{ tone: "dialog", text: "│ Write wants to run                          │" },
-					{ tone: "dialog", text: "│ TOOLS.md                                    │" },
-					{ tone: "dialog", text: "│ ❯ Yes, run it once                          │" },
-					{ tone: "dialog", text: "│   Yes, and don't ask again for this tool    │" },
-					{ tone: "dialog", text: "│   No, tell the model to stop                │" },
-					{ tone: "dialog", text: "╰─────────────────────────────────────────────╯" },
+					{
+						tone: "dialog",
+						text: "╭─────────────────────────────────────────────╮",
+					},
+					{
+						tone: "dialog",
+						text: "│ Write wants to run                          │",
+					},
+					{
+						tone: "dialog",
+						text: "│ TOOLS.md                                    │",
+					},
+					{
+						tone: "dialog",
+						text: "│ ❯ Yes, run it once                          │",
+					},
+					{
+						tone: "dialog",
+						text: "│   Yes, and don't ask again for this tool    │",
+					},
+					{
+						tone: "dialog",
+						text: "│   No, tell the model to stop                │",
+					},
+					{
+						tone: "dialog",
+						text: "╰─────────────────────────────────────────────╯",
+					},
 				],
 				deny: [
-					{ tone: "dialog", text: "╭─────────────────────────────────────────────╮" },
-					{ tone: "dialog", text: "│ Write wants to run                          │" },
-					{ tone: "dialog", text: "│ TOOLS.md                                    │" },
-					{ tone: "dialog", text: "│   Yes, run it once                          │" },
-					{ tone: "dialog", text: "│   Yes, and don't ask again for this tool    │" },
-					{ tone: "dialog", text: "│ ❯ No, tell the model to stop                │" },
-					{ tone: "dialog", text: "╰─────────────────────────────────────────────╯" },
+					{
+						tone: "dialog",
+						text: "╭─────────────────────────────────────────────╮",
+					},
+					{
+						tone: "dialog",
+						text: "│ Write wants to run                          │",
+					},
+					{
+						tone: "dialog",
+						text: "│ TOOLS.md                                    │",
+					},
+					{
+						tone: "dialog",
+						text: "│   Yes, run it once                          │",
+					},
+					{
+						tone: "dialog",
+						text: "│   Yes, and don't ask again for this tool    │",
+					},
+					{
+						tone: "dialog",
+						text: "│ ❯ No, tell the model to stop                │",
+					},
+					{
+						tone: "dialog",
+						text: "╰─────────────────────────────────────────────╯",
+					},
 				],
 			},
 		},
@@ -538,24 +741,39 @@ export const STEPS = [
 			deny: "denied — execute() is never reached",
 		},
 		note: {
-			allow: "mkdir -p on the parent, then writeFile. The ToolResult goes back as a tool_result block like any other.",
+			allow:
+				"mkdir -p on the parent, then writeFile. The ToolResult goes back as a tool_result block like any other.",
 			deny: "runToolCall returns before touching the tool. The deny message becomes an is_error tool_result, so the model sees a normal (failed) tool outcome and can adapt — the run does not die.",
 		},
 		file: { allow: "src/tools/write.ts:28", deny: "src/agent/loop.ts:155" },
-		nodes: { allow: ["permissions", "toolExec", "assembler"], deny: ["permissions", "assembler"] },
+		nodes: {
+			allow: ["permissions", "toolExec", "assembler"],
+			deny: ["permissions", "assembler"],
+		},
 		edge: { allow: "permissions->toolExec", deny: "toolExec->assembler" },
 		payloads: {
 			allow: [
 				d("TOOLS.md (written)", TOOLS_MD),
-				d("ToolResult", `{ output: "File written: /home/you/cogent/TOOLS.md", isError: false }`),
+				d(
+					"ToolResult",
+					`{ output: "File written: /home/you/cogent/TOOLS.md", isError: false }`,
+				),
 			],
 			deny: [
-				d("PermissionDecision", `{\n  behavior: "deny",\n  message: "The user denied permission to run Write. Do not retry\n            this call; ask what they'd like instead."\n}`),
-				d("ToolCallOutcome", `{ output: <that message>, isError: true, denied: true }`),
+				d(
+					"PermissionDecision",
+					`{\n  behavior: "deny",\n  message: "The user denied permission to run Write. Do not retry\n            this call; ask what they'd like instead."\n}`,
+				),
+				d(
+					"ToolCallOutcome",
+					`{ output: <that message>, isError: true, denied: true }`,
+				),
 			],
 		},
 		events: {
-			allow: [{ bus: "agent", type: "tool_end", detail: "Write · isError=false" }],
+			allow: [
+				{ bus: "agent", type: "tool_end", detail: "Write · isError=false" },
+			],
 			deny: [
 				{ bus: "agent", type: "tool_denied", detail: "Write · user said no" },
 				{ bus: "agent", type: "tool_end", detail: "Write · isError=true" },
@@ -563,7 +781,13 @@ export const STEPS = [
 		},
 		messages: {
 			allow: [M_USER, M_ASSISTANT_1, M_RESULT_1, M_ASSISTANT_2, M_RESULT_2],
-			deny: [M_USER, M_ASSISTANT_1, M_RESULT_1, M_ASSISTANT_2, M_RESULT_2_DENIED],
+			deny: [
+				M_USER,
+				M_ASSISTANT_1,
+				M_RESULT_1,
+				M_ASSISTANT_2,
+				M_RESULT_2_DENIED,
+			],
 		},
 		term: {
 			print: {
@@ -571,16 +795,27 @@ export const STEPS = [
 					{ tone: "ok", text: "[Result: Write]" },
 					{ tone: "dim", text: "File written: /home/you/cogent/TOOLS.md" },
 				],
-				deny: [{ tone: "err", text: "[Denied: Write] The user denied permission to run Write." }],
+				deny: [
+					{
+						tone: "err",
+						text: "[Denied: Write] The user denied permission to run Write.",
+					},
+				],
 			},
 			tui: {
 				allow: [
 					{ tone: "toolrow", text: "⏺ Write  TOOLS.md" },
-					{ tone: "result", text: "  ✓ File written: /home/you/cogent/TOOLS.md" },
+					{
+						tone: "result",
+						text: "  ✓ File written: /home/you/cogent/TOOLS.md",
+					},
 				],
 				deny: [
 					{ tone: "toolrow", text: "⏺ Write  TOOLS.md" },
-					{ tone: "err", text: "  ✗ The user denied permission to run Write.  +1 lines" },
+					{
+						tone: "err",
+						text: "  ✗ The user denied permission to run Write.  +1 lines",
+					},
 				],
 			},
 		},
@@ -594,17 +829,45 @@ export const STEPS = [
 		nodes: ["runAgent", "gemini", "api", "streamBus"],
 		edge: "api->streamBus",
 		payloads: {
-			allow: [d("StreamEvent stream", `text_delta  "**15 tools.** Seven core file/shell tools — "\ntext_delta  "\`Read\`, \`Write\`, \`Edit\`, \`Bash\`, \`Grep\`, \`Find\`, \`Ls\`"\ntext_delta  " — plus the eight in \`GIT_TOOLS\` …"\nmessage_end end_turn · in=3105 out=74`)],
-			deny: [d("StreamEvent stream", `text_delta  "**15 tools** — 7 core plus 8 git tools. I did not "\ntext_delta  "write \`TOOLS.md\`; tell me where you'd like it instead."\nmessage_end end_turn · in=3120 out=41`)],
+			allow: [
+				d(
+					"StreamEvent stream",
+					`text_delta  "**15 tools.** Seven core file/shell tools — "\ntext_delta  "\`Read\`, \`Write\`, \`Edit\`, \`Bash\`, \`Grep\`, \`Find\`, \`Ls\`"\ntext_delta  " — plus the eight in \`GIT_TOOLS\` …"\nmessage_end end_turn · in=3105 out=74`,
+				),
+			],
+			deny: [
+				d(
+					"StreamEvent stream",
+					`text_delta  "**15 tools** — 7 core plus 8 git tools. I did not "\ntext_delta  "write \`TOOLS.md\`; tell me where you'd like it instead."\nmessage_end end_turn · in=3120 out=41`,
+				),
+			],
 		},
 		events: [
 			{ bus: "stream", type: "text_delta", detail: "× 12 chunks" },
-			{ bus: "stream", type: "message_end", detail: "end_turn · in=3105 out=74" },
+			{
+				bus: "stream",
+				type: "message_end",
+				detail: "end_turn · in=3105 out=74",
+			},
 			{ bus: "agent", type: "turn_end", detail: "end_turn · in=3105 out=74" },
 		],
 		messages: {
-			allow: [M_USER, M_ASSISTANT_1, M_RESULT_1, M_ASSISTANT_2, M_RESULT_2, M_ASSISTANT_3],
-			deny: [M_USER, M_ASSISTANT_1, M_RESULT_1, M_ASSISTANT_2, M_RESULT_2_DENIED, M_ASSISTANT_3_DENIED],
+			allow: [
+				M_USER,
+				M_ASSISTANT_1,
+				M_RESULT_1,
+				M_ASSISTANT_2,
+				M_RESULT_2,
+				M_ASSISTANT_3,
+			],
+			deny: [
+				M_USER,
+				M_ASSISTANT_1,
+				M_RESULT_1,
+				M_ASSISTANT_2,
+				M_RESULT_2_DENIED,
+				M_ASSISTANT_3_DENIED,
+			],
 		},
 		term: {
 			print: {
@@ -619,7 +882,9 @@ export const STEPS = [
 			},
 			tui: {
 				allow: [{ tone: "assistant", text: ANSWER }],
-				deny: [{ tone: "assistant", text: M_ASSISTANT_3_DENIED.content[0].text }],
+				deny: [
+					{ tone: "assistant", text: M_ASSISTANT_3_DENIED.content[0].text },
+				],
 			},
 		},
 	},
@@ -632,9 +897,14 @@ export const STEPS = [
 		nodes: ["runAgent", "mode"],
 		edge: "runAgent->mode",
 		payloads: [
-			d("AgentEvent", `{\n  type: "agent_end",\n  messages:    Message[6],   // full history\n  newMessages: Message[5]    // everything after the user turn\n}`),
+			d(
+				"AgentEvent",
+				`{\n  type: "agent_end",\n  messages:    Message[6],   // full history\n  newMessages: Message[5]    // everything after the user turn\n}`,
+			),
 		],
-		events: [{ bus: "agent", type: "agent_end", detail: "messages=6 newMessages=5" }],
+		events: [
+			{ bus: "agent", type: "agent_end", detail: "messages=6 newMessages=5" },
+		],
 	},
 	{
 		id: "persist",
@@ -659,7 +929,8 @@ export const STEPS = [
 			tui: "back to the prompt",
 		},
 		note: {
-			print: "runPrintMode's for-await drains, main() returns, node exits. The session id is on disk if you want to pick it up again.",
+			print:
+				"runPrintMode's for-await drains, main() returns, node exits. The session id is on disk if you want to pick it up again.",
 			tui: "setBusy(false), the input box takes focus again, and messages.current is already the compacted-or-not history for the next turn.",
 		},
 		file: { print: "src/modes/print.ts:12", tui: "src/tui/App.tsx:170" },
@@ -668,7 +939,12 @@ export const STEPS = [
 		payloads: [d("resume", `$ cogent --session ${SESSION_ID}`)],
 		term: {
 			print: [{ tone: "dim", text: "" }],
-			tui: [{ tone: "dim", text: "gemini/gemini-2.5-flash · context 0% · /help for commands" }],
+			tui: [
+				{
+					tone: "dim",
+					text: "gemini/gemini-2.5-flash · context 0% · /help for commands",
+				},
+			],
 		},
 	},
 ];
@@ -679,8 +955,10 @@ export const STEPS = [
 
 function resolve(value, mode, answer) {
 	if (value && !Array.isArray(value) && typeof value === "object") {
-		if ("print" in value || "tui" in value) return resolve(value[mode], mode, answer);
-		if ("allow" in value || "deny" in value) return resolve(value[answer], mode, answer);
+		if ("print" in value || "tui" in value)
+			return resolve(value[mode], mode, answer);
+		if ("allow" in value || "deny" in value)
+			return resolve(value[answer], mode, answer);
 	}
 	return value;
 }

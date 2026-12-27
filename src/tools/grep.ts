@@ -25,7 +25,7 @@ export const grepTool = defineTool({
 		const only = input.glob ? globToRegex(String(input.glob)) : undefined;
 
 		const matches: string[] = [];
-		for await (const file of walk(String(input.path ?? "."))) {
+		for await (const file of walk(String(input.path || "."))) {
 			if (only && !only.test(basename(file))) continue;
 			const content = await readFile(file, "utf-8");
 			if (content.includes("\0")) continue; // binary
