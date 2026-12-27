@@ -4,6 +4,7 @@ export interface Session {
 	id: string;
 	created_at: string;
 	model: string;
+	provider: string;
 	messages: Message[];
 }
 

@@ -1,9 +1,10 @@
-import { MODELS } from "../providers/index.js";
+import { findModel, isKnownModel, MODELS } from "../providers/index.js";
 import { ALL_TOOLS } from "../tools/index.js";
 import type { Message } from "../types.js";
 import { describeSessions } from "../session/store.js";
 
 export interface ReplState {
+	providerName: string;
 	model: string;
 	messages: Message[];
 	sessionId: string;
@@ -28,14 +29,18 @@ export async function runCommand(line: string, state: ReplState): Promise<boolea
 			console.log(HELP);
 			break;
 		case "model": {
-			// Only OpenAI is implemented. Ids not in the list are allowed through.
-			const known = MODELS.find((m) => m.id === arg);
-			if (known && known.provider !== "openai") {
-				console.log(`${known.provider} models are not supported yet.`);
-			} else if (arg) {
-				state.model = arg;
+			if (!arg) {
+				for (const m of MODELS) console.log(`${m.id === state.model ? "*" : " "} ${m.provider}  ${m.id}`);
+				break;
 			}
-			console.log(`Model: ${state.model}`);
+			const provider = findModel(arg)?.provider ?? state.providerName;
+			if (!isKnownModel(arg, provider)) {
+				console.log(`Unknown model: ${arg}`);
+				break;
+			}
+			state.model = arg;
+			state.providerName = provider;
+			console.log(`Model: ${provider}/${arg}`);
 			break;
 		}
 		case "tools":

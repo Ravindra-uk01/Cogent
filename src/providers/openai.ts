@@ -42,11 +42,11 @@ function toChatMessages(
 	});
 }
 
-export function createOpenAIProvider(apiKey: string): Provider {
-	const client = new OpenAI({ apiKey });
+export function createOpenAIProvider(apiKey: string, name = "openai", baseURL?: string): Provider {
+	const client = new OpenAI({ apiKey, baseURL });
 
 	return {
-		name: "openai",
+		name,
 
 		async *complete(options: CompletionOptions): AsyncGenerator<StreamEvent> {
 			const tools = options.tools.map((t) => ({

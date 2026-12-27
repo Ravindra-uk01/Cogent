@@ -12,8 +12,8 @@ async function append(id: string, entries: SessionEntry[]): Promise<void> {
 	await appendFile(sessionPath(id), entries.map((e) => `${JSON.stringify(e)}\n`).join(""));
 }
 
-export async function createSession(model: string): Promise<Session> {
-	const info = { id: randomUUID(), created_at: new Date().toISOString(), model };
+export async function createSession(model: string, provider: string): Promise<Session> {
+	const info = { id: randomUUID(), created_at: new Date().toISOString(), model, provider };
 	await append(info.id, [{ type: "session_info", ...info }]);
 	return { ...info, messages: [] };
 }
@@ -45,6 +45,7 @@ export async function loadSession(id: string): Promise<Session | null> {
 		id: info.id,
 		created_at: info.created_at,
 		model: info.model,
+		provider: info.provider ?? "openai", // older sessions have none
 		messages: entries.flatMap((e) => (e.type === "message" ? [e.message] : [])),
 	};
 }

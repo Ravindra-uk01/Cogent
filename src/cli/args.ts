@@ -6,9 +6,11 @@ export interface CliArgs {
 	version: boolean;
 	help: boolean;
 	model?: string;
+	provider?: string;
 	message?: string | undefined;
 	session?: string;
 	listSessions: boolean;
+	listModels: boolean;
 }
 
 export function parseArgs(argv: string[]): CliArgs {
@@ -21,13 +23,15 @@ export function parseArgs(argv: string[]): CliArgs {
 			version: { type: "boolean", short: "v", default: false },
 			help: { type: "boolean", short: "h", default: false },
 			model: { type: "string" },
+			provider: { type: "string" },
+			"list-models": { type: "boolean", default: false },
 			session: { type: "string" },
 			"list-sessions": { type: "boolean", default: false },
 		},
 	});
 
-	const { "list-sessions": listSessions, ...rest } = values;
-	return { ...rest, listSessions, message: positionals.join(" ") || undefined };
+	const { "list-sessions": listSessions, "list-models": listModels, ...rest } = values;
+	return { ...rest, listSessions, listModels, message: positionals.join(" ") || undefined };
 }
 
 export const HELP = `cogent - minimal coding agent
@@ -38,6 +42,8 @@ USAGE
 
 OPTIONS
   --model <id>    Model to use
+  --provider <name>  openai, anthropic, gemini or groq
+  --list-models   List models
   --yolo          Let tools write files and run commands
   -p, --print     Stream output and exit
   -v, --version   Show version
