@@ -1,10 +1,13 @@
 {
-	"name": "cogent-demo",
+	"name": "cogent-flow-demo",
 	"private": true,
+	"version": "0.1.0",
 	"type": "module",
+	"description": "Interactive canvas that traces cogent's dataflow: main() → runAgent() → gemini.complete() → tools → UI",
 	"scripts": {
 		"dev": "vite",
-		"build": "vite build"
+		"build": "vite build",
+		"preview": "vite preview"
 	},
 	"dependencies": {
 		"react": "^19.2.7",

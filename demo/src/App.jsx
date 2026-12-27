@@ -1,90 +1,45 @@
+// Two views onto the same run. The hash decides which one opens:
+//   #print/allow/12   the dataflow canvas
+//   #stream/allow     the streaming timeline
+
 import { useEffect, useState } from "react";
-import { FlowPage } from "./FlowPage.jsx";
-import { StreamPage } from "./StreamPage.jsx";
-import { buildSteps } from "./scenario.js";
-import { buildTicks } from "./stream.js";
+import FlowPage from "./pages/FlowPage.jsx";
+import StreamPage from "./pages/StreamPage.jsx";
 
-export function App() {
-	const [start] = useState(() => location.hash.slice(1).split("/"));
-	const [page, setPage] = useState(start[0] || "flow");
-	const [mode, setMode] = useState(start[1] || "print");
-	const [answer, setAnswer] = useState(start[2] || "allow");
-	const [step, setStep] = useState(Number(start[3]) || 0);
-	const [playing, setPlaying] = useState(false);
+function readRoute() {
+	const [head, second] = (window.location.hash.slice(1) || "").split("/");
+	return {
+		page: head === "stream" ? "stream" : "flow",
+		answer: head === "stream" && second === "deny" ? "deny" : "allow",
+	};
+}
 
-	const items = page === "flow" ? buildSteps(mode, answer) : buildTicks(answer);
-	const last = items.length - 1;
-	const index = Math.min(step, last);
-	const go = (n) => setStep(Math.max(0, Math.min(last, n)));
+export default function App() {
+	const initial = readRoute();
+	const [page, setPage] = useState(initial.page);
+	const [answer, setAnswer] = useState(initial.answer);
 
+	// The flow page owns the hash while it is up, so only write ours on the
+	// streaming page.
 	useEffect(() => {
-		history.replaceState(null, "", `#${page}/${mode}/${answer}/${index}`);
-	}, [page, mode, answer, index]);
+		if (page === "stream" && !window.location.hash.startsWith("#stream"))
+			window.location.hash = `stream/${answer}/0`;
+	}, [page, answer]);
 
-	useEffect(() => {
-		if (!playing) return;
-		if (index >= last) return setPlaying(false);
-		const timer = setTimeout(() => setStep(index + 1), 1200);
-		return () => clearTimeout(timer);
-	}, [playing, index, last]);
-
-	useEffect(() => {
-		const onKey = (e) => {
-			if (e.key === " ") setPlaying((p) => !p);
-			else if (e.key === "ArrowRight") go(index + 1);
-			else if (e.key === "ArrowLeft") go(index - 1);
-			else if (e.key === "Home") go(0);
-			else return;
-			e.preventDefault();
-		};
-		window.addEventListener("keydown", onKey);
-		return () => window.removeEventListener("keydown", onKey);
-	});
-
-	return (
-		<div className="app">
-			<header>
-				<button
-					type="button"
-					onClick={() => {
-						setPage(page === "flow" ? "stream" : "flow");
-						setStep(0);
-					}}
-				>
-					page: {page}
-				</button>
-				<button
-					type="button"
-					onClick={() => setMode(mode === "print" ? "tui" : "print")}
-				>
-					mode: {mode}
-				</button>
-				<button
-					type="button"
-					onClick={() => setAnswer(answer === "allow" ? "deny" : "allow")}
-				>
-					Write: {answer}
-				</button>
-				<button type="button" onClick={() => setPlaying(!playing)}>
-					{playing ? "pause" : "play"}
-				</button>
-				<input
-					type="range"
-					aria-label="step"
-					min="0"
-					max={last}
-					value={index}
-					onChange={(e) => go(Number(e.target.value))}
-				/>
-				<span>
-					{index + 1} / {items.length}
-				</span>
-			</header>
-			{page === "flow" ? (
-				<FlowPage steps={items} index={index} />
-			) : (
-				<StreamPage ticks={items} index={index} />
-			)}
+	const nav = (
+		<div className="seg nav">
+			<button type="button" className={page === "flow" ? "on" : ""} onClick={() => setPage("flow")}>
+				dataflow
+			</button>
+			<button type="button" className={page === "stream" ? "on" : ""} onClick={() => setPage("stream")}>
+				streaming
+			</button>
 		</div>
+	);
+
+	return page === "stream" ? (
+		<StreamPage nav={nav} answer={answer} setAnswer={setAnswer} />
+	) : (
+		<FlowPage nav={nav} />
 	);
 }
