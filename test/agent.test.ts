@@ -57,3 +57,18 @@ test("reports bad JSON and unknown tools instead of crashing", async () => {
 		"Unknown tool",
 	);
 });
+
+test("warns when a reply is cut off", async () => {
+	const cut: StreamEvent = { ...end, stop_reason: "max_tokens" };
+	const provider = fake([{ type: "text_delta", delta: "half a repl" }, cut]);
+	let output = "";
+	for await (const event of runAgent({
+		provider,
+		model: "m",
+		system: "",
+		messages: [],
+	})) {
+		if (event.type === "text_delta") output += event.delta;
+	}
+	expect(output).toContain("cut off at max_tokens");
+});

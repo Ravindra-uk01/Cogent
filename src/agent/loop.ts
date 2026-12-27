@@ -48,6 +48,7 @@ export async function* runAgent(
 		}
 
 		let text = "";
+		let cutOff = false;
 		const calls: ToolCall[] = [];
 		let usage: Usage = { input_tokens: 0, output_tokens: 0 };
 
@@ -76,8 +77,18 @@ export async function* runAgent(
 				}
 				case "message_end":
 					usage = event.usage;
+					cutOff = event.stop_reason === "max_tokens";
 					break;
 			}
+		}
+
+		// Shown to the user only; it is not part of the history.
+		if (cutOff) {
+			const limit = options.maxTokens ?? DEFAULT_MAX_TOKENS;
+			yield {
+				type: "text_delta",
+				delta: `\n[warning: reply cut off at max_tokens (${limit}). Raise "maxTokens" in .cogent/settings.json]\n`,
+			};
 		}
 
 		const reply: ContentBlock[] = text ? [{ type: "text", text }] : [];

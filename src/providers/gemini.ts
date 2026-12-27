@@ -60,7 +60,9 @@ export function createGeminiProvider(apiKey: string): Provider {
 			});
 
 			let usage = { input_tokens: 0, output_tokens: 0 };
+			let cutOff = false;
 			for await (const chunk of stream) {
+				if (chunk.candidates?.[0]?.finishReason === "MAX_TOKENS") cutOff = true;
 				const u = chunk.usageMetadata;
 				if (u)
 					usage = {
@@ -87,7 +89,11 @@ export function createGeminiProvider(apiKey: string): Provider {
 				}
 			}
 
-			yield { type: "message_end", stop_reason: "end_turn", usage };
+			yield {
+				type: "message_end",
+				stop_reason: cutOff ? "max_tokens" : "end_turn",
+				usage,
+			};
 		},
 	};
 }
