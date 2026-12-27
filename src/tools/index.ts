@@ -2,6 +2,7 @@ import type { ToolDefinition } from "../providers/types.js";
 import { bashTool } from "./bash.js";
 import { editTool } from "./edit.js";
 import { findTool } from "./find.js";
+import { GIT_TOOLS } from "./git.js";
 import { grepTool } from "./grep.js";
 import { lsTool } from "./ls.js";
 import { readTool } from "./read.js";
@@ -18,6 +19,7 @@ export const ALL_TOOLS: Tool[] = [
 	lsTool,
 	findTool,
 	grepTool,
+	...GIT_TOOLS
 ];
 
 export function getTool(name: string): Tool | undefined {
