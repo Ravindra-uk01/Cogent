@@ -1,7 +1,7 @@
 import type { Interface } from "node:readline/promises";
 import type { CanUseTool } from "./types.js";
 
-function describe(name: string, input: Record<string, unknown>): string {
+export function describe(name: string, input: Record<string, unknown>): string {
 	if (name === "Bash") return String(input.command);
 	if (name === "Write" || name === "Edit") return String(input.file_path);
 	return JSON.stringify(input);

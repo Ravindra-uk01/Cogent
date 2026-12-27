@@ -8,7 +8,7 @@ import { type ReplState, runCommand } from "./commands.js";
 import { runPrintMode } from "./print.js";
 import type { Session } from "../session/types.js";
 
-type Options = Pick<AgentOptions, "model" | "system" | "maxTokens" | "temperature" | "contextLimit"> & {
+export type Options = Pick<AgentOptions, "model" | "system" | "maxTokens" | "temperature" | "contextLimit"> & {
 	providerName: string;
 	yolo: boolean;
 	session: Session;

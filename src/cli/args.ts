@@ -12,6 +12,7 @@ export interface CliArgs {
 	listSessions: boolean;
 	listModels: boolean;
 	contextLimit?: number | undefined;
+	classic: boolean;
 }
 
 export function parseArgs(argv: string[]): CliArgs {
@@ -29,6 +30,7 @@ export function parseArgs(argv: string[]): CliArgs {
 			session: { type: "string" },
 			"list-sessions": { type: "boolean", default: false },
 			"context-limit": { type: "string" },
+			classic: { type: "boolean", default: false },
 		},
 	});
 
@@ -49,6 +51,7 @@ OPTIONS
   --provider <name>  openai, anthropic, gemini or groq
   --list-models   List models
   --context-limit <n>  Pretend the context window is n tokens
+  --classic       Plain chat instead of the full interface
   --yolo          Let tools write files and run commands
   -p, --print     Stream output and exit
   -v, --version   Show version

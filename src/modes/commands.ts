@@ -22,7 +22,11 @@ const HELP = `/model [id]  Show or switch the model
 /session     Show this session's id
 /exit        Quit`;
 
-export async function runCommand(line: string, state: ReplState): Promise<boolean> {
+export async function runCommand(
+	line: string,
+	state: ReplState,
+	log: (text: string) => void = console.log, // the full interface collects the output instead
+): Promise<boolean> {
 	const [name, arg] = line.slice(1).split(/\s+/);
 
 	switch (name) {
@@ -30,57 +34,57 @@ export async function runCommand(line: string, state: ReplState): Promise<boolea
 		case "quit":
 			return true;
 		case "help":
-			console.log(HELP);
+			log(HELP);
 			break;
 		case "model": {
 			if (!arg) {
-				for (const m of MODELS) console.log(`${m.id === state.model ? "*" : " "} ${m.provider}  ${m.id}`);
+				for (const m of MODELS) log(`${m.id === state.model ? "*" : " "} ${m.provider}  ${m.id}`);
 				break;
 			}
 			const provider = findModel(arg)?.provider ?? state.providerName;
 			if (!isKnownModel(arg, provider)) {
-				console.log(`Unknown model: ${arg}`);
+				log(`Unknown model: ${arg}`);
 				break;
 			}
 			state.model = arg;
 			state.providerName = provider;
-			console.log(`Model: ${provider}/${arg}`);
+			log(`Model: ${provider}/${arg}`);
 			break;
 		}
 		case "tools":
 			for (const t of ALL_TOOLS)
-				console.log(`${t.name}${t.readOnly ? "" : " (asks permission)"}`);
+				log(`${t.name}${t.readOnly ? "" : " (asks permission)"}`);
 			break;
 		case "clear":
 			state.messages = [];
-			console.log("Conversation cleared.");
+			log("Conversation cleared.");
 			break;
 		case "context": {
 			const used = estimateTokens(state.messages);
 			const limit = getContextLimit(state.model, state.contextLimit);
 			const percent = limit ? ` (${Math.round((used / limit) * 100)}% of ${limit})` : "";
-			console.log(`~${used} tokens${percent}, ${state.messages.length} messages`);
+			log(`~${used} tokens${percent}, ${state.messages.length} messages`);
 			break;
 		}
 		case "compact": {
 			const result = await compactMessages(state.messages, createProvider(state.providerName), state.model);
 			if (!result) {
-				console.log("Nothing to compact yet.");
+				log("Nothing to compact yet.");
 				break;
 			}
 			await saveCompaction(state.sessionId, result.summary, state.messages.length);
-			console.log(`${state.messages.length} -> ${result.messages.length} messages\n${result.summary}`);
+			log(`${state.messages.length} -> ${result.messages.length} messages\n${result.summary}`);
 			state.messages = result.messages;
 			break;
 		}
 		case "sessions":
-			console.log(await describeSessions());
+			log(await describeSessions());
 			break;
 		case "session":
-			console.log(`Resume with: --session ${state.sessionId}`);
+			log(`Resume with: --session ${state.sessionId}`);
 			break;
 		default:
-			console.log(`Unknown command: /${name} (try /help)`);
+			log(`Unknown command: /${name} (try /help)`);
 	}
 	return false;
 }

@@ -78,10 +78,11 @@ export async function* runAgent(
 				input: input ?? {},
 			});
 
-			yield { type: "tool_start", name: call.name, input: input ?? {} };
+			yield { type: "tool_start", id: call.id, name: call.name, input: input ?? {} };
 			const result = await runTool(options, call.name, input);
 			yield {
 				type: "tool_end",
+				id: call.id,
 				name: call.name,
 				result: result.output,
 				isError: result.isError,

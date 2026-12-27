@@ -42,7 +42,12 @@ export async function main(argv: string[]): Promise<void> {
 		contextLimit: args.contextLimit,
 	};
 
-	if (!message) return runInteractiveMode({ ...base, providerName, yolo: args.yolo, session });
+	if (!message) {
+		const options = { ...base, providerName, yolo: args.yolo, session };
+		if (args.classic || !process.stdout.isTTY) return runInteractiveMode(options);
+		const { runTui } = await import("./tui/run.js");
+		return runTui(options);
+	}
 
 	const rl =
 		!args.yolo && process.stdin.isTTY
